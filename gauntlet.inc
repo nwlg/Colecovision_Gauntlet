@@ -26,7 +26,9 @@ word_FD9B   equ 	#FD9B	;int vector
 byte_FFFD   equ 	#FFFD	;selected player 1   0-3 warr valk wiz elf
 byte_FFFE   equ 	#FFFE	;selected player 2	 0-3
 
-
+;--- VDP			------------------------------------------------------ 
+VDPCTRL		EQU	#BF
+VDPDATA		EQU	#BE
 
 PGMRAM			EQU	#7C00
 
@@ -39,242 +41,74 @@ RG4SAV          	equ     RG3SAV + 1		;1
 RG5SAV          	equ     RG4SAV + 1		;1
 RG6SAV          	equ     RG5SAV + 1		;1
 RG7SAV          	equ     RG6SAV + 1 		;1
+int_flags			equ		RG7SAV + 1		;1 b0 - lockout , b7 - NMI happened
 
-/*
-loc_85F3         equ	85F3 
-loc_866D         equ	866D 
-loc_867D         equ	867D 
-loc_86C0         equ	86C0 
-loc_86D4         equ	86D4 
-loc_86F3         equ	86F3 
-loc_871A         equ	871A 
-loc_8720         equ	8720 
-loc_8737         equ	8737 
-loc_8753         equ	8753 
-sub_8763         equ	8763 
-loc_8777         equ	8777 
-loc_877A         equ	877A 
-loc_8783         equ	8783 
-sub_8785         equ	8785 
-sub_8798         equ	8798 
-sub_87A6         equ	87A6 
-loc_87C4         equ	87C4 
-sub_87CB         equ	87CB 
-sub_87D6         equ	87D6 
-sub_87E2         equ	87E2 
-sub_87EE         equ	87EE 
-sub_8803         equ	8803 
-sub_8807         equ	8807 
-loc_8809         equ	8809 
-loc_8820         equ	8820 
-loc_8832         equ	8832 
-loc_883C         equ	883C 
-loc_883F         equ	883F 
-loc_884D         equ	884D 
-loc_8857         equ	8857 
-sub_885A         equ	885A 
-sub_889B         equ	889B 
-loc_88A8         equ	88A8 
-loc_88AB         equ	88AB 
-loc_88B5         equ	88B5 
-sub_88B7         equ	88B7 
-loc_88C4         equ	88C4 
-loc_88C7         equ	88C7 
-sub_88CD         equ	88CD 
-sub_88DE         equ	88DE 
-byte_88EC        equ	88EC 
-sub_88FB         equ	88FB 
-loc_8923         equ	8923 
-loc_8926         equ	8926 
-loc_8949         equ	8949 
-loc_894C         equ	894C 
-loc_895C         equ	895C 
-loc_895F         equ	895F 
-sub_8970         equ	8970 
-loc_8985         equ	8985 
-loc_8998         equ	8998 
-loc_899B         equ	899B 
-loc_89BE         equ	89BE 
-loc_89C1         equ	89C1 
-loc_89D1         equ	89D1 
-loc_89D4         equ	89D4 
-sub_89E5         equ	89E5 
-loc_89FA         equ	89FA 
-loc_8A0D         equ	8A0D 
-loc_8A10         equ	8A10 
-loc_8A33         equ	8A33 
-loc_8A36         equ	8A36 
-loc_8A46         equ	8A46 
-loc_8A49         equ	8A49 
-sub_8A5A         equ	8A5A 
-loc_8A63         equ	8A63 
-sub_8A66         equ	8A66 
-loc_8A68         equ	8A68 
-loc_8A75         equ	8A75 
-loc_8A7B         equ	8A7B 
-sub_8A8B         equ	8A8B 
-loc_8A8D         equ	8A8D 
-loc_8A9E         equ	8A9E 
-sub_8AA4         equ	8AA4 
-loc_8AA6         equ	8AA6 
-sub_8AC5         equ	8AC5 
-loc_8AC7         equ	8AC7 
-sub_8AD8         equ	8AD8 
-sub_8AE4         equ	8AE4 
-loc_8AEE         equ	8AEE 
-loc_8AF5         equ	8AF5 
-sub_8B07         equ	8B07 
-loc_8B0E         equ	8B0E 
-loc_8B22         equ	8B22 
-sub_8B2A         equ	8B2A 
-loc_8B33         equ	8B33 
-loc_8B4F         equ	8B4F 
-loc_8B5F         equ	8B5F 
-loc_8B7B         equ	8B7B 
-loc_8B92         equ	8B92 
-sub_8B99         equ	8B99 
-loc_8BA5         equ	8BA5 
-loc_8BB5         equ	8BB5 
-loc_8BB9         equ	8BB9 
-sub_8BC0         equ	8BC0 
-loc_8BC6         equ	8BC6 
-loc_8BCF         equ	8BCF 
-loc_8BDA         equ	8BDA 
-loc_8BE6         equ	8BE6 
-loc_8BF6         equ	8BF6 
-loc_8C04         equ	8C04 
-loc_8C23         equ	8C23 
-loc_8C45         equ	8C45 
-loc_8C4B         equ	8C4B 
-loc_8C62         equ	8C62 
-sub_8C68         equ	8C68 
-byte_8C77        equ	8C77 
-byte_8C78        equ	8C78 
-byte_8C79        equ	8C79 
-unk_8C7A         equ	8C7A 
-byte_8C82        equ	8C82 
-byte_8C83        equ	8C83 
-unk_8C84         equ	8C84 
-unk_8C92         equ	8C92 
-unk_8C96         equ	8C96 
-loc_8C9E         equ	8C9E 
-sub_8CB9         equ	8CB9 
-loc_8CBE         equ	8CBE 
-loc_8CC2         equ	8CC2 
-loc_8CE0         equ	8CE0 
-sub_8CE7         equ	8CE7 
-loc_8CEB         equ	8CEB 
-sub_8CF2         equ	8CF2 
-sub_8D08         equ	8D08 
-loc_8D0A         equ	8D0A 
-sub_8D17         equ	8D17 
-loc_8D31         equ	8D31 
-loc_8D3B         equ	8D3B 
-loc_8D3C         equ	8D3C 
-sub_8D41         equ	8D41 
-sub_8D4E         equ	8D4E 
-loc_8D54         equ	8D54 
-unk_8D5E         equ	8D5E 
-byte_8D68        equ	8D68 
-word_8D69        equ	8D69 
-byte_8D73        equ	8D73 
-byte_8D77        equ	8D77 
-word_8D78        equ	8D78 
-byte_8D82        equ	8D82 
-byte_8D86        equ	8D86 
-word_8D87        equ	8D87 
-byte_8D91        equ	8D91 
-byte_8D95        equ	8D95 
-byte_8D96        equ	8D96 
-byte_8D97        equ	8D97 
-word_8D98        equ	8D98 
-byte_8D9A        equ	8D9A 
-byte_8D9B        equ	8D9B 
-byte_8D9C        equ	8D9C 
-sub_8D9D         equ	8D9D 
-sub_8DF6         equ	8DF6 
-loc_8E23         equ	8E23 
-loc_8E26         equ	8E26 
-loc_8E3F         equ	8E3F 
-loc_8E42         equ	8E42 
-loc_8E5B         equ	8E5B 
-loc_8E5E         equ	8E5E 
-sub_8E67         equ	8E67 
-sub_8E78         equ	8E78 
-sub_8E86         equ	8E86 
-loc_8E98         equ	8E98 
-loc_8E9E         equ	8E9E 
-loc_8EFE         equ	8EFE 
-loc_8F09         equ	8F09 
-sub_8F18         equ	8F18 
-loc_8F34         equ	8F34 
-loc_8F54         equ	8F54 
-loc_8F57         equ	8F57 
-loc_8F72         equ	8F72 
-sub_8F88         equ	8F88 
-unk_8F8D         equ	8F8D 
-sub_8FCB         equ	8FCB 
-sub_8FE3         equ	8FE3 
-loc_8FFA         equ	8FFA 
-loc_9013         equ	9013 
-loc_9025         equ	9025 
-loc_9046         equ	9046 
-loc_904D         equ	904D 
-loc_9075         equ	9075 
-loc_907C         equ	907C 
-loc_9099         equ	9099 
-sub_90A0         equ	90A0 
-sub_90AE         equ	90AE 
-sub_90B5         equ	90B5 
-sub_90B8         equ	90B8 
-unk_90BF         equ	90BF 
-unk_90DF         equ	90DF 
-unk_90FF         equ	90FF 
-unk_91BF         equ	91BF 
-sub_92AA         equ	92AA 
-loc_92BD         equ	92BD 
-loc_92BF         equ	92BF 
-loc_92C3         equ	92C3 
-loc_92D7         equ	92D7 
-loc_92ED         equ	92ED 
-sub_92FB         equ	92FB 
-sub_9326         equ	9326 
-locret_932E      equ	932E 
-sub_932F         equ	932F 
-unk_933F         equ	933F 
-byte_9346        equ	9346 
-unk_9347         equ	9347 
-unk_9377         equ	9377 
-unk_93A7         equ	93A7 
-unk_93D7         equ	93D7 
-word_9407        equ	9407 
-unk_9427         equ	9427 
-byte_9439        equ	9439 
-byte_943A        equ	943A 
-unk_943B         equ	943B 
-unk_9753         equ	9753 
-word_9A6B        equ	9A6B 
-byte_9A6D        equ	9A6D 
-unk_9A6E         equ	9A6E 
-unk_9EEE         equ	9EEE 
-unk_9F4E         equ	9F4E 
-unk_9FAE         equ	9FAE 
-unk_A00E         equ	A00E 
-unk_A06E         equ	A06E 
-unk_A0CE         equ	A0CE 
-unk_A100         equ	A100 
-unk_A500         equ	A500 
-unk_C000         equ	C000 
-unk_DB00         equ	DB00 
-word_F3C7        equ	F3C7 
-word_F3C9        equ	F3C9 
-word_F3CB        equ	F3CB 
-word_F3CD        equ	F3CD 
-word_F3CF        equ	F3CF 
-unk_FB80         equ	FB80 
-byte_FD9A        equ	FD9A 
-word_FD9B        equ	FD9B 
-unk_FD9F         equ	FD9F 
-byte_FFFD        equ	FFFD 
-byte_FFFE        equ	FFFE 
-*/
+
+
+; BIOS (SOME) ENTRY POINTS
+CALC_OFFSET: equ $08c0
+LOAD_ASCII: equ $1f7f
+MODE_1: equ $1f85
+PUT_VRAM: equ $1fbe
+TURN_OFF_SOUND: equ $1fd6
+WRITE_REGISTER: equ $1fd9
+READ_REGISTER: equ $1fdc
+WRITE_VRAM: equ $1fdf
+LDIR_VRAM      EQU	#1FDF     ; Write VRAM : DE = offset, HL = pointer to data buffer, BC = count
+FILL_VRAM      EQU	#1F82     ; Desc.: Writes DE number of time a byte value in vram at HL address
+                  	          ; INPUT : HL = INDEX IN VRAM, A = BYTE TO COPY, DE = COUNT
+                  	          ; AFFECT AF, DE (reset to 0) and C (equal the input value A)        
+
+
+
+; VRAM DEFAULT TABLES
+VRAM_PATTERN: equ $0000
+VRAM_NAME: equ $1800
+VRAM_SPRATTR: equ $1B00
+VRAM_COLOR: equ $2000
+VRAM_SPRGEN: equ $3800	
+	
+	
+	
+	
+	
+	
+;--- SGM / ADAM          ------------------------------------------------------
+;                - BITS
+
+SYSADAM         EQU     0
+SYSSGM          EQU     1
+SYSSGM8         EQU     2
+SYSPSG          EQU     3
+
+;                - MASK
+
+SYSADAMM        EQU     1
+SYSSGMM         EQU     2
+SYSSGM8M        EQU     4
+SYSPSGM         EQU     8
+
+;                - EXTRA
+
+SYSCOLEM        EQU     0
+	
+;--- PSG                 ------------------------------------------------------
+
+PSGCTRL         EQU     #50
+PSGWRITE        EQU     #51
+PSGREAD         EQU     #52
+	
+;--- SYSTEM RAM          ------------------------------------------------------ 
+
+VDP_MODE_WORD  EQU      #73c3    ; Copy of the first two VDP regs	
+
+
+
+;		* KEYPAD JOYSTICK                                            *
+JOYENA          EQU     #C0
+STRB_RST        EQU     #C0
+KEYENA          EQU     #80
+STRB_SET        EQU     #80
+
+JOY1DTA         EQU     #FC
+JOY2DTA         EQU     #FF

@@ -2,88 +2,12 @@
 	output "gauntlet_coleco.rom"
 	
 	
-; BIOS (SOME) ENTRY POINTS
-CALC_OFFSET: equ $08c0
-LOAD_ASCII: equ $1f7f
-MODE_1: equ $1f85
-PUT_VRAM: equ $1fbe
-TURN_OFF_SOUND: equ $1fd6
-WRITE_REGISTER: equ $1fd9
-READ_REGISTER: equ $1fdc
-WRITE_VRAM: equ $1fdf
-LDIR_VRAM      EQU	#1FDF     ; Write VRAM : DE = offset, HL = pointer to data buffer, BC = count
-FILL_VRAM      EQU	#1F82     ; Desc.: Writes DE number of time a byte value in vram at HL address
-                  	          ; INPUT : HL = INDEX IN VRAM, A = BYTE TO COPY, DE = COUNT
-                  	          ; AFFECT AF, DE (reset to 0) and C (equal the input value A)        
-
-
-
-; VRAM DEFAULT TABLES
-VRAM_PATTERN: equ $0000
-VRAM_NAME: equ $1800
-VRAM_SPRATTR: equ $1B00
-VRAM_COLOR: equ $2000
-VRAM_SPRGEN: equ $3800	
-	
-	
-	
-	
-	
-	
-;--- SGM / ADAM          ------------------------------------------------------
-;                - BITS
-
-SYSADAM         EQU     0
-SYSSGM          EQU     1
-SYSSGM8         EQU     2
-SYSPSG          EQU     3
-
-;                - MASK
-
-SYSADAMM        EQU     1
-SYSSGMM         EQU     2
-SYSSGM8M        EQU     4
-SYSPSGM         EQU     8
-
-;                - EXTRA
-
-SYSCOLEM        EQU     0
-	
-;--- PSG                 ------------------------------------------------------
-
-PSGCTRL         EQU     #50
-PSGWRITE        EQU     #51
-PSGREAD         EQU     #52
-	
-; hardware
-PGMRAM			EQU	#7C00	
-	
-;--- SYSTEM RAM          ------------------------------------------------------ 
-
-VDP_MODE_WORD  EQU      #73c3    ; Copy of the first two VDP regs	
-
-;--- VDP			------------------------------------------------------ 
-
-VDPCTRL		EQU	#BF
-VDPDATA		EQU	#BE
-
-;		* KEYPAD JOYSTICK                                            *
-JOYENA          EQU     #C0
-STRB_RST        EQU     #C0
-KEYENA          EQU     #80
-STRB_SET        EQU     #80
-
-JOY1DTA         EQU     #FC
-JOY2DTA         EQU     #FF
-	
-	
-	
-	
-	
-	
-	
 	org $8000
-    
+    	
+	include "gauntlet_fer.sym"
+	include "gauntlet_macros.asm"	
+
+	
     ; HEADER
     db $55,$aa 
     dw 0,0,0,0
@@ -114,20 +38,25 @@ rst_38:
     db "PORTED FROM MSX/ GAUNTLET  /2015"	
 
 
-IRQINT		EI
+IRQINT		EI_M
 		RETI
 
 Nmi:
-	EI
 		push af
-		push hl
-		in a, ($bf)
-		pop hl
+		
+		ld		a,[int_flags]
+		bit		7,a
+		jr		nz,.cont
+		IN      A,(#BF)
+.cont:		
+		set		7,a
+		ld		[int_flags],a		
+		
 		pop af
 		retn
 
 Start:
-				DI
+				di
 
                 IM      1
                 
@@ -201,7 +130,7 @@ INITSGM         LD      SP,#8000;PGMRAM + PGMRAMS
 				ld		bc,msx_bit_end-msx_bit_start
 				ldir
 				
-				ei
+				EI_M
 				jp		#0144
     
 				;JP      $
@@ -309,14 +238,14 @@ bios_44:
 
 
 wrtvdp:
-                di
+                DI_M
                 res     7,c             
                 ld      a,b
                 out     (VDPCTRL),a
                 ld      a,c
                 or      $80
                 out     (VDPCTRL),a
-                ei
+                EI_M
 
                 push    hl
                 ld      hl,RG0SAV        
@@ -342,14 +271,14 @@ wrtvrm:
                 ret
                 
 setwrt:
-                di
+                DI_M
                 ld      a,l
                 out     (VDPCTRL),a
                 ld      a,h
                 and     $3F
                 or      $40
                 out     (VDPCTRL),a
-                ei
+                EI_M
                 ret                
                 
                 
@@ -405,13 +334,13 @@ ldirmv_lp:
     
     
 setrd:
-                di
+                DI_M
                 ld      a,l
                 out     (VDPCTRL),a
                 ld      a,h
                 and     $3F
                 out     (VDPCTRL),a
-                ei
+                EI_M
                 ret    
     
     
@@ -559,12 +488,12 @@ WRTPSG:
 				cp		15
 				ret		z
 				
-				di
+				DI_M
                 out     (PSGCTRL),a
                 push    af
                 ld      a,e
                 out     (PSGWRITE),a
-                ei
+                EI_M
                 pop     af
                 ret
     
@@ -816,18 +745,3 @@ CHKRAM			LD	L,#10
 msx_bit_start:
 		incbin "gauntlet_selection.bin"
 msx_bit_end:
-
-
-
-
-
-;vars
-SYSTEM:				equ		PGMRAM			;1
-RG0SAV          	equ     SYSTEM + 1		;1
-RG1SAV          	equ     RG0SAV + 1		;1
-RG2SAV          	equ     RG1SAV + 1		;1
-RG3SAV          	equ     RG2SAV + 1		;1
-RG4SAV          	equ     RG3SAV + 1		;1
-RG5SAV          	equ     RG4SAV + 1		;1
-RG6SAV          	equ     RG5SAV + 1		;1
-RG7SAV          	equ     RG6SAV + 1 		;1

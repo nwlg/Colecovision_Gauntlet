@@ -6,11 +6,13 @@
 		;DW Start, End, Begin
 
 
-		include "gauntlet.inc"
+		include "gauntlet.inc"		
+		include "gauntlet_macros.asm"
 
 		;org		#85f0
+		
 		org		#0144
-Start:
+;Start:
 Begin:
 		;di
 		;ld	b, 0FFh
@@ -48,6 +50,10 @@ loc_85F3:				; CODE XREF: RAM:85F8j
 		LD      A,#80 + 1
 		OUT     (#BF),A      
 		
+		;reset int flags
+		xor		a
+		ld		[int_flags],a
+		
 		ld	a, 1
 		call	sub_90AE	; Set background color 1
 		call	sub_90B5	; just halt
@@ -66,7 +72,7 @@ loc_85F3:				; CODE XREF: RAM:85F8j
 		call	sub_92AA	; paint	Gauntlet initial screen
 		call	sub_90B5	; halt
 		call	unk_44		; display screen
-		di
+		DI_M
 		ld	hl, unk_91BF
 		call	sub_8D9D	; set up PSG and realted vars
 		ld	hl, loc_8C9E	; set interrupt	vector
@@ -75,7 +81,7 @@ loc_85F3:				; CODE XREF: RAM:85F8j
 		;ld	(word_FD9B), hl	; set interrupt	vector
 		ld	(#66), a
 		ld	(#67), hl	; set interrupt	vector
-		ei
+		EI_M
 		call	sub_8CE7
 		call	sub_90B5	; halt
 
@@ -195,7 +201,7 @@ loc_8753:				; CODE XREF: RAM:871Ej
 		ld	(byte_FD9A), a
 		ld	hl, unk_91BF
 		call	sub_8D9D
-		ei
+		EI_M
 		ret			; show scores etc ... ready to start game . Jumps to #6cf3
 
 
@@ -215,6 +221,77 @@ screen2_helper:
 			ret
 
 
+			
+EI_routine:			
+			push	af
+			;lockout flag
+			ld		a,[int_flags]
+			res		0,a
+			ld		[int_flags],a
+			in 		a, ($bf)
+			pop		af
+			ret
+			
+			
+DI_routine:
+			push	af
+			;lockout flag
+			ld		a,[int_flags]
+			set		0,a
+			ld		[int_flags],a
+			;nmi flag
+			;bit		7,a
+			;jr		z,.end
+			in 		a, ($bf)
+.end:			
+			pop		af
+			ret
+			
+			
+			
+			
+			
+; ---------------------------------------------------------------------------
+
+loc_8C9E:				; DATA XREF: RAM:865Bo
+		ex	af, af'         ; INTERRUPT SERVICE ROUTINE
+		push	af
+		ex	af, af'
+		push	af
+		push	bc
+		push	de
+		push	hl
+		push	ix
+		
+		ld		a,[int_flags]
+		bit		0,a
+		jr		nz,.cont
+		
+		/*
+		ld		a,[int_flags]
+		bit		7,a
+		jr		nz,.cont
+		IN      A,(#BF)
+.cont:		
+		set		7,a
+		ld		[int_flags],a
+		*/
+		IN      A,(#BF)
+		call	sub_8D4E	; scan all keyboard rows and save status on mem
+		call	sub_8DF6	; music	replayer
+
+.cont:		
+		pop	ix
+		pop	hl
+		pop	de
+		pop	bc
+		pop	af
+		ex	af, af'
+		pop	af
+		ex	af, af'
+		ret
+			
+			
 
 
 ; =============== S U B	R O U T	I N E =======================================
@@ -1429,30 +1506,6 @@ unk_8C96:	db    4			; DATA XREF: sub_8B99+4o
 		db  59h	; Y
 		db 64h
 		db 59h
-; ---------------------------------------------------------------------------
-
-loc_8C9E:				; DATA XREF: RAM:865Bo
-		ex	af, af'         ; INTERRUPT SERVICE ROUTINE
-		push	af
-		ex	af, af'
-		push	af
-		push	bc
-		push	de
-		push	hl
-		push	ix
-		;in	a, (99h)	; cleans interrupt flag
-		IN      A,(#BF)
-		call	sub_8D4E	; scan all keyboard rows and save status on mem
-		call	sub_8DF6	; music	replayer
-		pop	ix
-		pop	hl
-		pop	de
-		pop	bc
-		pop	af
-		ex	af, af'
-		pop	af
-		ex	af, af'
-		ret
 
 ; =============== S U B	R O U T	I N E =======================================
 
@@ -2186,7 +2239,7 @@ sub_90AE:				; CODE XREF: RAM:8623p
 
 
 sub_90B5:				; CODE XREF: RAM:8626p	RAM:864Ep ...
-		ei		
+		EI_M		
 		halt
 		ret
 ; End of function sub_90B5
