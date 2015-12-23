@@ -1,0 +1,31 @@
+
+
+
+#2008   #2A8F					#AF0
+
+
+#5B60   #5CD3					#173
+
+
+#8000   #9285					#1285
+
+
+#9E40   #9E6E					#2E
+
+
+#A8C0	#D340					#2A80
+
+
+
+								#4996   = 18838 ... 19KB
+								
+								
+								
+								
+#2008   #2A8F					#AF0
+#4800	#5cff					#14ff
+#8000   #9285					#1285
+#9e58	#9e6d					#15
+#a8b8	#d37f					#2a88
+
+								#5D11	= 23825 .... 24KB  ... diference basically is 4Kb for the next 8 stages. They could be read at rom
