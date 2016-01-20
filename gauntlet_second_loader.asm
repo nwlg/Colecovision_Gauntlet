@@ -1,4 +1,4 @@
-	output "gauntlet_second_loader.rom"
+	output "gauntlet_second_loader_test.rom"
 	
 ; WARNING!!!!!!!!!!!!!!!
 ;this is just for the coleco_sim MSX	
@@ -40,8 +40,9 @@ BEGIN:
 ; di or ei??????
 ;----- extra remarks
 ; #95ed when loading stages ends
-; after loading stages ... #9582 tries to set ram everywhere... wrong for COLECOSIMULATOR
-
+; after loading stages ... #9582 tries to set ram everywhere... wrong for COLECOSIMULATOR ..fixed
+; #8504 proper game play start
+;
 ;strategy
 ; page 1 code, page 2 megarom data
 ; set content in ram3

@@ -1,0 +1,2299 @@
+	output	"gauntlet_second_loader_buildup.rom"
+	
+	
+	
+	
+	
+byte_FFFD_P1		equ #0002		;P1
+byte_FFFE_P2		equ #0003		;P2
+	
+	
+sub_38				equ	#0038		;ISR
+loc_39				equ	#0039		;2 bytes
+	
+	
+	
+mem_start		equ		#120 - 16 -1	;because loc_8420 has to finish as #20
+
+	
+;those two guys are directly related with 
+;		ld	hl, unk_C300
+;		ld	de, loc_4000 
+;		ld	bc, 600h
+;		ldir
+;it's probably static data
+loc_4372		equ		unk_C300 + #372; static data?	well.. probably!
+loc_43E6		equ		unk_C300 + #3E6; static data?	well.. probably!
+loc_444F		equ		unk_C300 + #44F
+loc_4456		equ		unk_C300 + #456
+loc_4461		equ		unk_C300 + #461
+loc_4469		equ		unk_C300 + #469; static data?	well.. probably!
+
+	
+unk_7F1B		equ		mem_start ;16 bytes . it's a buffer and it's cleared to 0
+	
+	
+	
+byte_8403		equ		unk_7F1B + 16;1
+
+loc_8420		equ		byte_8403 + 1;2 not sure
+loc_4422		equ		loc_8420 + #2
+loc_8427		equ		loc_8420 + #7
+loc_842C		equ		loc_8420 + #c
+loc_8434		equ		loc_8420 + #14
+
+loc_8440		equ			loc_8420 + #20
+loc_8447		equ			loc_8420 + #27
+loc_844C		equ			loc_8420 + #2c
+loc_847D		equ			loc_8420 + (#7d - #20)
+loc_847E		equ			loc_8420 + (#7e - #20)
+loc_848B		equ			loc_8420 + (#8B - #20)
+loc_8492		equ			loc_8420 + (#92 - #20)
+loc_8497		equ			loc_8420 + (#97 - #20)
+loc_84B8		equ			loc_8420 + (#b8 - #20)
+loc_84BA		equ			loc_8420 + (#ba - #20)
+loc_84BB		equ			loc_8420 + (#bb - #20)
+loc_84C0		equ			loc_8420 + (#c0 - #20)
+loc_84C5		equ			loc_8420 + (#c5 - #20)
+aRoazpo:
+loc_84C6		equ			loc_8420 + (#c6 - #20)
+loc_84C8		equ			loc_8420 + (#c8 - #20)
+loc_84C9		equ			loc_8420 + (#c9 - #20)
+loc_8433		equ		loc_8420 + (#33 - #20)
+loc_8435		equ		loc_8420 + (#35 - #20)
+loc_842F		equ		loc_8420 + (#2f - #20)
+loc_8453		equ		loc_8420 + (#53 - #20)
+loc_8455		equ		loc_8420 + (#55 - #20)
+loc_844F		equ		loc_8420 + (#4f - #20)
+loc_847F		equ		loc_8420 + (#7f - #20)
+loc_8489		equ		loc_8420 + (#89 - #20)
+loc_8499		equ		 loc_8420 + (#99 - #20);? ... inside ISR	
+loc_84D5		equ		 loc_8420 + (#d5 - #20);? ... inside ISR	
+loc_84DB		equ		loc_8420 + (#db - #20) ;2 bytes
+
+
+
+word_8B08		equ		loc_84DB + 2	
+unk_8B0A		equ		word_8B08 + (#0A - #08)			;2 bytes
+byte_8B0D		equ		word_8B08 + (#0d - #08)
+unk_8B16		equ		word_8B08 + (#16 - #08)			;2 bytes needs init??
+byte_8B17		equ		word_8B08 + (#17 - #08)   	
+word_8B19		equ		word_8B08 + (#19 - #08)				;#d bytes
+unk_8B23		equ		word_8B08 + (#23 - #08)
+byte_8B25		equ		word_8B08 + (#25 - #08)
+word_8B26		equ		word_8B08 + (#26 - #08)		;#d bytes
+byte_8B32		equ		word_8B08 + (#32 - #08)
+word_8B33		equ		word_8B08 + (#33 - #08)		;#d bytes
+byte_8B3F		equ		word_8B08 + (#3f - #08)
+byte_8B40		equ		word_8B08 + (#40 - #08)
+byte_8B41		equ		word_8B08 + (#41 - #08)
+byte_8B42		equ		word_8B08 + (#42 - #08)
+byte_8B43		equ		word_8B08 + (#43 - #08) ;??? maybe just +1
+
+unk_8DB2		equ		byte_8B43 + 1;16bytes... temporary!!	;TODO: data and it's variable... it writes several positions (like 4)
+word_8BDB		equ		unk_8DB2 + 16; 2 bytes	;TODO: are not used at all , this one and the previous!!!
+
+loc_D323		equ		word_8BDB + 2 + (#180*2) ;#18 * 16 bytes = #180 bytes  (go backwards) 
+loc_D330		equ		loc_D323 + (#D330 - #D323)		;TODO!!!!!
+byte_D380		equ		loc_D330 + (#D380 - #D330)    ;#48 bytes
+
+byte_F3E0		equ		loc_D323 + (#180*2)	+ 2+ 2	;TODO F3E0 RG1SAV Content of VDP(1) register (R#1)
+
+
+loc_600			equ		byte_F3E0 + 1;#7f bytes readonly???
+
+score_table		equ		loc_600 + #80; #f0 bytes
+
+
+
+byte_B1E5		equ		#0		;SELF modifying code!!!!! is a cp ;TODO: not implemented yet!!!!
+
+loc_7A0			equ		sub_2200	;#58  bytes
+;loc_4000		equ		#4000	;#600 bytes ... MUST BE MOVED!
+
+
+word_C000		equ		#4000	;first stack pointer (it should be #8000)
+
+
+	
+	org	#4000
+	
+	
+romheader:
+		byte "AB"
+		word BEGIN
+		word 0,0,0,0,0,0
+	
+
+
+BEGIN:
+		di
+		im 		1
+		ld 		sp,0xF380
+		
+		xor		a
+		ld		[#6000],a
+		inc		a
+		ld		[#7000],a
+
+		;set screen 2 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		ld		a,2
+		call	#005F
+		
+		ld		a,01100010b
+		out		[#99],a
+		ld		a,#81		
+		out		[#99],a
+		
+		di	
+		
+		;save VDP R#1 current value
+		ld		a,[#F3E0]
+		ld		[byte_F3E0],a
+
+	
+		;rom page 1 already set
+		call	set_rom_page_2
+
+		call	set_ram_pag3
+	
+		call	set_ram_pag0
+	
+		;set players
+		ld		a,1
+		ld		[byte_FFFD_P1],a
+		ld		a,2
+		ld		[byte_FFFE_P2],a
+	
+	
+		;clean mem
+		ld		hl,mem_start
+		ld		de,mem_start+1
+		xor		a
+		ld		[hl],a
+		ld		bc,#4000 -1 - mem_start
+		ldir
+	
+		ld		a,#80
+		ld		[loc_8434],a
+		ld		[loc_8440+#14],a
+	
+		;init iy
+		ld	iy, loc_847F
+	
+		;load default score table
+		ld		hl,default_score_table
+		ld		de,score_table
+		ld		bc,#f0
+		ldir
+	
+	
+		ld	de, 1A00h
+		call	sub_B444	; set VRAM pointer
+		ld	a, 0
+
+loc_B966:				; CODE XREF: sub_E0F4-278Bj
+		out	(98h), a
+		inc	a
+		jr	nz, loc_B966						;cleans vram first third names table
+		ld	de, 3900h
+		call	sub_B444	; set VRAM pointer
+		ld	hl, loc_A00							;some sprite data (#a00 to #e80)(#480 bytes) (VRAM from #3900 until #3d80)
+		ld	a, 5
+		ld	bc, 8098h	; port and counter
+		call	sub_B587						;load some sprites generation data 
+												;no from #3800, it's from #3900
+		call	sub_BA55						;load more sprite data (#800 to #940) (vram up to #3ec0) 
+												;then load last sprites and begining of tiles definition(this is probably wrong!) 
+												;from #bc00 to #c000
+		ld	de, 3300h							;setting some tiles color (5)!!!!
+		call	sub_B444	; set VRAM pointer
+		ld	a, 5
+
+loc_B987:				; CODE XREF: sub_E0F4-276Aj
+					; sub_E0F4-2767j
+		out	(c), e								;setting some tiles color(5)!!!!
+		nop
+		djnz	loc_B987						
+		dec	a
+		jr	nz, loc_B987	
+	
+	
+		ld	a, (byte_FFFD_P1)	; player 1 value
+		call	sub_B9E6
+		ld	(loc_8433), a
+		ld	a, c
+		ld	(loc_8435), a
+		ld	a, b
+		ld	(loc_842F), a
+		ld	a, (byte_FFFE_P2)	; player 2 value
+		call	sub_B9E6
+		ld	(loc_8453), a
+		ld	a, c
+		ld	(loc_8455), a
+		ld	a, b
+		ld	(loc_844F), a
+		
+;		ld	de, loc_7A0
+;		ld	hl, sub_2200
+;		ld	bc, 58h			;probably some graphics
+;		ldir
+
+;		ld	hl, unk_C300
+;		ld	de, loc_4000	;????????????????????????
+;		ld	bc, 600h
+;		ldir
+
+		ld	a, 0C3h		; setting interrupt service routine vector
+		ld	(sub_38), a
+		ld	hl, loc_B45B	; interrupt service routine address here
+		ld	(loc_39), hl;----------------------------------------;----------------------------------------
+		
+		ld		a,1
+		ld		[loc_84D5],a	;inits internal ISR call
+		
+		ld	a, 0D0h
+		ld	(byte_D380), a
+		call	sub_94C2	; Cleans memory	buffer .. #48 bytes with #f0
+		call	sub_BA26	; relocates several  small memory chunks
+		ld	sp, word_C000	; Stack	pointer	.... set it at #8000
+		call	sub_B483
+		jp	loc_B258	
+
+
+
+
+		;GAP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+
+
+
+loc_B258:						
+		sub	a
+		ld	hl, unk_7F1B	; after	basic setup , mem allocated ,etc
+		ld	b, 10h
+
+loc_B25E:	
+		ld	(hl), a
+		inc	hl				;modified!!*****************************************************
+		djnz	loc_B25E	; clean	buffer
+		ld	(loc_84C8), a	; init few variables
+		ld	(loc_84C9), a
+		inc	a
+		ld	(byte_8403), a
+		ld	(loc_842C), a
+		ld	(loc_844C), a
+		call	sub_B34C	;UP TO HERE!!! WAITING to press fire!
+
+		;**********************
+		;
+		; END  ... so far
+		;
+		;
+		;***********************
+
+
+sub_B34C:			
+		ei
+		call	sub_B590
+		;
+		;Activates video & stuff
+		ld		a,01100010b
+		out		[#99],a
+		ld		a,#81		
+		out		[#99],a	
+		;
+		;
+		;
+		di
+		ld	(iy+18h), 0
+		call	sub_B5F4
+		ei
+
+loc_B359:			
+		call	loc_8B44	
+
+loc_B35C:		
+		call	sub_979C	; save controllers status
+		ld	a, (loc_8434)
+		and	(iy-2Bh)
+		rla
+		jr	nc, loc_B370	; it will fork when fire is pressed to start
+		ld	a, (loc_8497)
+		or	a
+		jr	nz, loc_B35C
+		jr	loc_B359	; looping here to show score table
+; ---------------------------------------------------------------------------
+
+loc_B370:				
+		;TODO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		jr		$
+
+
+
+
+
+
+
+
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	/*
+	
+sub_9A2D:				; CODE XREF: sub_99C1+50j sub_B2CA+43p ...
+		ld	(ix+0),	c
+		ld	(ix+1),	b
+		bit	7, (ix+14h)
+		jr	nz, loc_9A41
+		ld	a, (ix+0Bh)
+		and	3Fh ; '?'
+		ld	(ix+0Bh), a
+
+loc_9A41:				; CODE XREF: sub_99C1+5Bj sub_9A2D+Aj
+		ld	a, 36h ; '6'
+		ld	(byte_B1E5), a
+		ret	
+	
+	*/
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+sub_8BFC:				
+		sub	40h 
+		jr	nc, loc_8C01
+		sub	a
+
+loc_8C01:				
+		sla	c
+		rla
+		sla	c
+		rla
+		rrca
+		rrca
+
+
+sub_8C09:				
+		ld	(hl), a
+		inc	hl
+		ret
+
+
+
+
+
+
+
+
+sub_9D96:				
+		ld	a, l
+		and	1Fh
+		add	a, a
+		add	a, a
+		ld	b, a
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		ld	a, h
+		and	1Fh
+		add	a, a
+		add	a, a
+		ret
+
+
+
+sub_9D90:				
+		call	sub_9D96
+		ld	c, b
+		ld	b, a
+		ret
+
+
+
+
+sub_8787:
+		push	bc
+		push	de
+		push	hl
+		push	ix
+		push	af
+		ld	hl, byte_8B40
+		bit	1, (hl)
+		jr	z, loc_8799
+		ld	(byte_8B0D), a
+		jr	loc_87A1
+
+loc_8799:				
+		bit	0, (hl)
+		jr	z, loc_87A1
+		pop	af
+		jp	loc_8831
+
+loc_87A1:	
+		ld	d, a
+		ld	ix, unk_8B0A
+		ld	b, 3
+		ld	l, 9
+		ld	h, l
+
+loc_87AB:	
+		ld	a, (ix+3)
+		cp	d
+		jr	z, loc_87FD
+		inc	ix
+		inc	ix
+		inc	ix
+		inc	ix
+		sla	l
+		djnz	loc_87AB
+		ld	l, h
+		ld	a, (byte_8B17)
+		ld	ix, unk_8B0A
+		ld	b, 3
+
+loc_87C7:		
+		rrca
+		jr	nc, loc_87FD
+		inc	ix
+		inc	ix
+loc_87CE:
+		inc	ix
+		inc	ix
+		sla	l
+		djnz	loc_87C7
+		ld	l, h
+		ld	e, l
+		ld	ix, unk_8B0A
+		ld	b, 3
+		ld	d, 0
+
+loc_87E0:				
+		ld	a, (ix+2)
+		cp	d
+		jr	c, loc_87EC
+		ld	d, a
+		ld	e, l
+		ld	(word_8B08), ix
+
+loc_87EC:				
+		sla	l
+		inc	ix
+		inc	ix
+		inc	ix
+		inc	ix
+		djnz	loc_87E0
+		ld	ix, (word_8B08)
+		ld	l, e
+
+loc_87FD:		
+		ld	a, l
+		cpl
+		ld	e, a
+		ld	a, (byte_8B17)
+		and	e
+		ld	(byte_8B17), a
+		or	l
+		ld	e, a
+		pop	af
+		and	a
+		jr	nz, loc_8813
+		ld	d, a
+		ld	a, r
+		and	1
+		add	a, d
+
+loc_8813:				
+		ld	(ix+3),	a
+		add	a, a
+		ld	l, a
+		ld	h, 0
+
+loc_881A:				
+		ld	bc, loc_73DA				;pointers table quite likely
+
+		add	hl, bc
+		ld	a, (hl)
+		inc	hl
+		ld	h, (hl)
+		ld	l, a
+		add	hl, bc
+		ld	(ix+0),	l
+		ld	(ix+1),	h
+		ld	(ix+2),	0
+		ld	a, e
+		ld	(byte_8B17), a
+
+loc_8831:				;
+		pop	ix
+		pop	hl
+		pop	de
+		pop	bc
+		ret
+
+
+
+
+
+
+
+
+
+
+sub_8C98:			
+		push	af
+		rrca
+		rrca
+		rrca
+		rrca
+		call	sub_8CA1
+		pop	af
+
+
+
+
+sub_8CA1:				
+					
+		and	0Fh
+		jr	nz, loc_8CAD
+		bit	0, e
+		jr	nz, loc_8CAF
+		ld	a, 10h
+		jr	loc_8CAF
+
+loc_8CAD:				
+		ld	e, 1
+
+loc_8CAF:				
+		add	a, 30h
+		jp	sub_B6EB
+
+sub_8CB4:				
+		ld	ix,  score_table-#3c
+		ld	de, 3Ch
+
+loc_8CBB:				
+		add	ix, de
+		add	a, 8
+		djnz	loc_8CBB
+		ret
+
+
+
+
+
+
+sub_8C4F:				
+		push	de
+		exx
+		add	a, 1
+		daa
+		ld	e, 0
+		call	sub_8C98
+		ld	a, 80h		; graphic offset
+		call	sub_B6EB
+		ld	a, 40h		; graphic offset
+		call	sub_B6EB
+		ld	bc, 300h	; djnz counter
+
+loc_8C66:				
+		ld	a, (ix+0)
+		rla
+		rl	c
+		rla
+		rl	c
+		ld	a, (ix+0)
+		inc	ix
+		and	3Fh
+		add	a, 40h
+		call	sub_B6EB
+		djnz	loc_8C66
+		ld	a, 40h
+		call	sub_B6EB
+		ld	e, 0
+		ld	a, c
+
+loc_8C85:				
+		call	sub_8CA1
+		ld	b, 3
+
+loc_8C8A:				
+		ld	a, (ix+0)
+		call	sub_8C98
+		inc	ix
+		djnz	loc_8C8A
+		exx
+		pop	de
+		inc	d
+		ret
+
+
+
+
+
+
+
+
+
+sub_8EA0:				
+		ex	de, hl
+		ld	b, (ix+0)
+		ld	a, 20h 
+		sub	b
+		srl	a
+		add	a, a
+		add	a, a
+		add	a, a
+		ld	l, a
+		ex	de, hl
+
+loc_8EAE:				
+		inc	ix
+		ld	a, (ix+0)
+		push	bc
+		exx
+		call	sub_B6EB
+		exx
+		pop	bc
+		djnz	loc_8EAE
+		inc	ix
+		ret
+
+
+
+
+
+
+
+loc_8C0C:				
+		ld	de, 158h	; VRAM address
+		ld	hl, 50h		; countdown counter
+		ld	b, 0		; value	to fill
+		call	sub_B5DC	; fill VRAM with B value
+		ld	a, 0F8h
+		ld	b, (iy+4Ch)
+		inc	b
+		ld	(iy+4Ch), b
+		res	2, (iy+4Ch)
+		call	sub_8CB4
+		call	sub_B8C4
+		push	bc
+		push	ix
+		push	hl
+		pop	ix
+		ld	de, 100h
+		call	sub_8EA0
+		pop	ix
+		pop	bc
+		ld	b, c
+		ld	de, 2000h	; VRAM address set
+		call	sub_B5D9
+		ld	de, 438h	; VRAM address
+		sub	a
+
+loc_8C44:				; CODE XREF: RAM:8C4Cj
+		push	af
+		call	sub_8C4F
+		pop	af
+		inc	a
+		cp	0Ah
+		jr	nz, loc_8C44
+		ret
+
+
+
+
+
+
+
+
+
+loc_8B44:				
+		ld	a, (loc_84C6)
+		or	a
+		jp	z, loc_8C0C
+		ld	ix, aRoazpo	
+		ld	b, a
+
+loc_8B50:				
+		push	bc
+		push	ix
+		ld	c, (ix+7)
+		sla	c
+		sla	c
+		ld	hl, unk_8DB2
+		ld	a, (ix+3)
+		call	sub_8BFC
+		ld	a, (ix+4)
+		call	sub_8BFC
+		ld	a, (ix+5)
+		call	sub_8BFC
+		ld	a, (ix+0)
+		call	sub_8C09 
+		ld	a, (ix+1)
+		call	sub_8C09
+		ld	a, (ix+2)
+		call	sub_8C09
+		ld	a, (ix+6)
+		rrca
+		rrca
+		rrca
+		inc	a
+		ld	b, a
+		call	sub_8CB4
+		ld	(word_8BDB), ix
+		ld	e, 38h ; '8'
+
+loc_8B92:				
+		push	ix
+		ld	hl, unk_8DB2
+		ld	b, 3
+
+loc_8B99:				
+		ld	a, (hl)
+		and	0C0h ; 'À'
+		ld	c, a
+		ld	a, (ix+0)
+		and	0C0h ; 'À'
+		cp	c
+		jr.	c, unk_8BDA
+		jr	nz, loc_8BBB
+		inc	ix
+		inc	hl
+		djnz	loc_8B99
+		ld	b, 3
+
+loc_8BAE:				
+		ld	a, (ix+0)
+		cp	(hl)
+		jr.	c, unk_8BDA					;TODO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		jr	nz, loc_8BBB
+		inc	ix
+		inc	hl
+		djnz	loc_8BAE
+
+loc_8BBB:				
+		pop	ix
+		ld	bc, 6
+		add	ix, bc
+		ld	a, e
+		sub	6
+		ld	e, a
+		jr	nc, loc_8B92
+		pop	ix
+		ld	bc, 8
+		add	ix, bc
+		pop	bc
+		dec	b
+		jp	nz, loc_8B50
+		ld	(iy+47h), 0
+		jr.	loc_8C0C
+;????????more!
+
+
+
+
+
+
+sub_AD6C:				
+		ld	a, b
+		and	7Ch ; '|'
+		add	a, a
+		ld	l, a
+		ld	h, 0E0h	; 'à'  ;pointer????
+		add	hl, hl
+		add	hl, hl
+		ld	a, c
+		and	7Ch ; '|'
+		rra
+		rra
+		add	a, l
+		ld	l, a
+		ret
+
+
+
+
+
+
+
+
+
+;TODO!!!!!!!!!!!!!!!!!!!!!
+sub_B215:
+		ret
+sub_B13B:
+		ret
+sub_B1B6:
+		ret
+unk_8BDA:
+		jr		$
+loc_B1E3:					;self modifying code ;TODO
+		ret	
+
+loc_9606:
+		jr		$
+
+
+sub_B3F9:	
+		out	(0A0h),	a
+		in	a, (0A2h)
+		ret
+
+
+
+sub_B3FE:				
+		ld	c, a
+		di
+		in	a, (0AAh)
+		and	0F0h ; 'ð'
+		add	a, c
+		out	(0AAh),	a
+		ei
+		in	a, (0A9h)
+		ret
+
+
+
+
+
+sub_B40B:				
+		ld	de, loc_847F
+		ld	b, 9
+
+loc_B410:				
+		ld	a, 9		; music	sfx replayer
+		sub	b
+		call	sub_B3FE
+		ld	(de), a
+		inc	e
+		djnz	loc_B410	; music	sfx replayer
+		ld	a, 0Fh
+		ld	e, 0AFh
+		call	sub_B3EF	; set up what control to check
+		ld	a, 0Eh
+		call	sub_B3F9	; check	control
+		cpl
+		and	1Fh
+		ld	(loc_8427), a
+		ld	a, 0Fh
+		ld	e, 0DFh
+		call	sub_B3EF	; setup	what control to	check
+		ld	a, 0Eh
+		call	sub_B3F9	; check	on control
+		cpl
+		and	1Fh
+		ld	(loc_8447), a
+		ret
+
+
+
+
+
+
+
+
+
+
+
+; save controllers status
+
+sub_979C:				
+		call	sub_B40B
+		bit	0, (iy+8)
+		jr	nz, loc_97A9
+		set	5, (iy-58h)
+
+loc_97A9:				
+		ld	a, (iy+8)
+		cpl
+		and	0F0h
+		jr	z, loc_97B5
+		set	5, (iy-38h)
+
+loc_97B5:				
+		ld	ix, loc_8420
+		call	sub_97C0
+		ld	ix, loc_8440
+
+sub_97C0:				
+
+		bit	7, (ix+14h)
+		ret	z
+		ld	a, (ix+0Eh)
+		or	a
+		jp	nz, loc_9606
+		bit	4, (ix+7)
+		ret	z
+		res	7, (ix+14h)
+		call	sub_99C1
+		jr.	nc, loc_97EE
+		ld	a, (byte_8403)
+		dec	a
+		jr.	z, loc_97EE
+		set	7, (ix+14h)
+		ld	(ix+0Eh), 0
+		ld	a, 0Dh
+		call	sub_8787					
+		ret
+
+
+
+
+
+
+
+
+sub_AA6E:				
+		exx
+		ld	bc, 6
+		push	ix
+		pop	hl
+		ld	de, 17h
+		add	hl, de
+		ex	de, hl
+		ld	a, (ix+15h)
+		rrca
+		rrca
+		rrca
+		and	18h
+		bit	0, (ix+14h)
+		jr	z, loc_AA8A
+		add	a, 10h
+
+loc_AA8A:				
+		ld	hl, loc_4372
+		add	a, l
+		ld	l, a					;Be careful!!!!!
+		ldir
+		exx
+		ret
+
+
+
+
+
+sub_B8C1:		
+		ld	a, (ix+13h)
+
+sub_B8C4:				
+		ld	hl, loc_444F
+		ld	c, 80h
+		or	a
+		ret	z
+		ld	hl,  loc_4456+1
+		ld	c, 40h
+		sub	8
+		ret	z
+		ld	hl, loc_4461
+		ld	c, 0A0h
+		sub	8
+		ret	z
+		ld	hl, loc_4469
+		ld	c, 20h
+		ret
+
+
+
+
+
+
+sub_B6C1:	
+		ld	b, 0Fh
+
+loc_B6C3:				
+		push	bc
+		ld	a, 20h ; ' '
+		call	sub_B6EB
+		pop	bc
+		djnz	loc_B6C3
+
+
+sub_B6CC:				
+		exx
+		inc	d
+		dec	e
+		bit	7, e
+		ld	e, 0
+		jr	z, loc_B6D7
+		ld	e, 88h
+
+loc_B6D7:			
+		exx
+		ret
+
+
+
+
+
+
+
+
+
+sub_B8AB:				
+		ld	hl, loc_4422
+		ld	bc, 0F03h
+
+loc_B8B1:				
+		push	bc
+
+loc_B8B2:				
+		ld	a, (hl)
+		inc	hl
+		call	sub_B6EB
+		djnz	loc_B8B2
+		pop	bc
+		call	sub_B6CC
+		dec	c
+		jr	nz, loc_B8B1
+		ret
+
+
+
+
+
+
+loc_B618:				
+		call	sub_B8AB
+		call	sub_B6C1
+		exx
+		pop	de
+		exx
+		call	sub_B8C1
+		ld	a, (hl)
+		xor	0Fh
+		inc	a
+		srl	a
+		exx
+		add	a, a
+		add	a, a
+		add	a, a
+		add	a, e
+		ld	e, a
+		exx
+		ld	b, (hl)
+
+loc_B632:				
+		inc	hl
+		ld	a, (hl)
+		call	sub_B6EB
+		djnz	loc_B632
+		call	sub_B69B  	
+
+sub_B63C:				
+		bit	0, e
+		call	nz, sub_AA6E    
+		ld	a, ixl
+		and	20h ; ' '
+		ld	de, 3400h
+		jr	nz, loc_B64D
+		ld	de, 3488h
+
+loc_B64D:				
+		call	sub_B43F
+		ld	c, (ix+14h)
+		sub	a
+		rr	c
+		jr	nc, loc_B65A
+		ld	a, 0A0h	; ' '
+
+loc_B65A:				
+		call	sub_B693
+		sub	a
+		rr	c
+		jr	nc, loc_B664
+		ld	a, 0D0h	; 'Ð'
+
+loc_B664:				
+		call	sub_B693
+		sub	a
+		rr	c
+		jr	nc, loc_B66E
+		ld	a, 20h ; ' '
+
+loc_B66E:				
+		call	sub_B693
+		ld	a, e
+		add	a, 48h ; 'H'
+		ld	e, a
+		call	sub_B43F
+		sub	a
+		rr	c
+		jr	nc, loc_B67F
+		ld	a, 80h ; '€'
+
+loc_B67F:				
+		call	sub_B693
+		sub	a
+		rr	c
+		jr	nc, loc_B689
+		ld	a, 0E0h	; 'à'
+
+loc_B689:				
+		call	sub_B693
+		sub	a
+		rr	c
+		jr	nc, sub_B693
+		ld	a, 70h ; 'p'
+
+sub_B693:				
+		ld	b, 8
+
+loc_B695:				
+		out	(98h), a
+		inc	e
+		djnz	loc_B695
+		ret
+
+
+
+
+
+
+
+
+
+sub_B69B:				
+		call	sub_B8C1
+sub_B69E:				
+		ld	a, ixl
+		and	20h
+		ld	de, 3400h	; VRAM address
+		jr	nz, loc_B6AA
+		ld	de, 3488h	; VRAM address
+
+loc_B6AA:				
+		call	sub_B6B0
+		call	sub_B6B0
+
+sub_B6B0:									
+		call	sub_B43F	; Set up VRAM pointer
+		ld	a, c
+		ld	b, 78h		; counter
+
+loc_B6B6:				
+		out	(98h), a
+		inc	e		; base on VRAM address , so this address is gonna be ok	just increasing	E
+		djnz	loc_B6B6
+		exx
+		call	sub_B6CC
+		exx
+		ret
+
+
+
+
+
+
+sub_B6EB:				
+		exx
+		ld	bc, loc_77B0
+		sub	20h
+
+loc_B6F1:				
+		add	a, a
+		ld	l, a
+		ld	h, 0
+		add	hl, hl
+		add	hl, hl
+		add	hl, bc
+		call	sub_B43F
+		ld	bc, 898h	; counter and port
+
+loc_B6FE:				
+		outi
+		jp	nz, loc_B6FE
+		ld	a, e
+		add	a, 8
+		ld	e, a
+		exx
+		ret
+
+
+
+
+
+
+
+sub_B895:				
+		ld	hl, loc_43E6
+		ld	bc, 0F04h	; NOT SURE!!!! I think it's a counter
+
+loc_B89B:				
+		push	bc
+
+loc_B89C:				
+		ld	a, (hl)
+		inc	hl
+		call	sub_B6EB
+		djnz	loc_B89C
+		pop	bc
+		call	sub_B6CC
+		dec	c
+		jr	nz, loc_B89B
+		ret
+
+
+
+
+sub_B5F4:				
+		ld	ix, loc_8420
+		call	sub_980C
+		ld	ix, loc_8440
+		jp	sub_980C	
+	
+	
+	
+	
+	
+	
+loc_97EE:	
+		sub	a
+		ld	(ix+3),	a
+		ld	(ix+4),	a
+		ld	(ix+5),	a
+		ld	(ix+6),	a
+		ld	(ix+8),	a
+		ld	(ix+9),	a
+		ld	(ix+0Ah), a
+		ld	(ix+10h), 0FFh
+		ld	(ix+2),	20h ; ' '
+
+sub_980C:			
+		ld	a, (ix+14h)
+		and	80h
+		ld	(ix+14h), a
+		ld	a, ixl						;MMMMMM ... beware of this!!!!
+		and	20h
+
+sub_9818:				
+		exx
+		ld	de, 1400h	; VRAM address
+		jp	nz, loc_B602
+		ld	de, 1488h	; VRAM address
+		jp	loc_B602
+
+	
+	
+	
+	
+loc_B602:				
+		push	de
+		exx
+		bit	7, (ix+14h)
+		jr.	z, loc_B618			
+		pop	af
+		call	sub_B895 
+		ld	c, 20h
+		call	sub_B69E
+		ld	c, 0A0h
+		jp	sub_B6B0	; Fill Vram with C value	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+sub_B5D9:				
+		ld	hl, 1300h	; counter
+
+sub_B5DC:				
+		call	sub_B43F
+		ld	c, 98h
+
+loc_B5E1:	
+		out	(c), b
+		dec	hl
+		ld	a, h
+		or	l
+		jr	nz, loc_B5E1
+		ret
+	
+	
+	
+	
+
+sub_B43F:		
+		call	sub_B444
+		ei
+		ret
+
+
+
+sub_B5E9:				
+		ld	a, (byte_F3E0)
+		res	6, a
+		ld	b, a
+		ld	a, 1
+		jp	sub_B4A9
+
+
+
+
+sub_B590:				
+					
+		call	sub_B5E9	; ;color set again
+		ld	de, 1800h
+		call	sub_B43F	; set VRAM pointer
+		sub	a
+
+loc_B59A:				
+		out	(98h), a	; clean	pattern	names first to thirds and a little bit of the last one
+		inc	a
+		jr	nz, loc_B59A
+
+loc_B59F:				
+		out	(98h), a
+		inc	a
+		jr	nz, loc_B59F
+
+loc_B5A4:				
+		out	(98h), a
+		inc	a
+		cp	60h
+		jr	nz, loc_B5A4
+		ld	de, 0		; fill VRAM at de with b #1300 times
+		ld	b, 0
+		call	sub_B5D9
+		ld	de, 2000h
+		ld	b, 0F0h
+		call	sub_B5D9	; similar to previous
+		ld	b, 50h		; b here is counter
+		call	sub_94C4	; set RAM from #d330 to	#f0   b	times ...BE CAREFULL WITH THIS ADDRESS..the call just incs lower byte
+		ld	de, 1B00h	; VRAM pointer
+		call	sub_B43F	; sends	to VRAM	#51 bytes from RAM address #d330 (next instructions)
+		ld	hl, loc_D330	; BE CAREFUL WITH THIS ADDRESS ... see previous	comments
+		ld	b, 51h
+
+loc_B5CB:				; CODE XREF: sub_B590+3Dj
+		outi
+		jp	nz, loc_B5CB
+		ld	a, (byte_F3E0)
+		ld	b, a
+		ld	a, 1
+		jp	sub_B4A9	
+
+	
+	
+	
+	
+	
+	
+	
+sub_B483:				
+		ld	(loc_8489), sp
+		ld	b, 18h
+		ld	sp, loc_D323	
+		ld	de, 0
+
+loc_B48F:				
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		push	de
+		djnz	loc_B48F
+		ld	sp, (loc_8489)
+		sub	a
+
+sub_B4A6:			
+					
+		ld	b, a
+		ld	a, 7
+
+sub_B4A9:		
+		ld	c, 99h
+		or	80h
+		di
+		out	(c), b		; color	adjust ????
+		out	(c), a
+		ei
+		ret	
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+sub_BA26:				;modified!!*****************************************************
+		ld		de, loc_600
+		ld		hl, loc_600_67f
+		ld		bc,#80
+		ldir
+		ret
+
+
+
+	
+	
+	
+sub_94C2:
+		ld	b, 48h
+
+sub_94C4:				
+		ld	hl, loc_D330
+
+loc_94C7:				
+		ld	(hl), 0F0h	
+		inc	hl					;modified!!*****************************************************
+		djnz	loc_94C7	
+		ld	(loc_84DB), hl
+		ret	
+	
+	
+	
+	
+	
+loc_8AA6:				
+		call	sub_8A9F
+		add	a, a
+		ld	hl, loc_376 ; ????????????????? OFFSET!  Table base
+		call	sub_8AC1
+		ld	a, (hl)
+		ld	(ix+0Ah), a
+		inc	hl
+		ld	a, (hl)
+		ld	(ix+0Bh), a
+		ld	(ix+2),	1
+		ld	(ix+9),	c
+		ret	
+	
+	
+	
+	
+	
+	
+sub_8A9F:
+		ld	(ix+0),	l
+		ld	(ix+1),	h
+		ret	
+	
+	
+	
+
+loc_89E2:				
+		dec	(ix+9)
+		ret	nz
+		ld	a, (ix+3)
+		and	a
+		jr	z, loc_89F4
+		dec	(ix+3)
+		ld	(ix+9),	0FFh
+		ret
+
+loc_89F4:				
+		ld	l, (ix+0)
+		ld	h, (ix+1)
+
+loc_89FA:				
+		ld	a, (hl)
+		inc	hl
+		ld	c, (hl)
+		inc	hl
+		and	a
+		jp	m, loc_8AA6
+		jr	nz, loc_8A12
+		ld	(ix+9),	c
+		ld	(ix+0Ch), 0
+		ld	(ix+2),	0
+		jp	sub_8A9F
+
+loc_8A12:				
+		cp	19h
+		jr	nz, loc_8A2D
+		ld	(ix+9),	0
+		dec	c
+		ld	(ix+3),	c
+		ld	(ix+0Ch), 0
+		ld	(ix+9),	0FFh
+		ld	(ix+2),	0
+		jp	sub_8A9F
+
+loc_8A2D:				
+		cp	1Eh
+		jr	nz, loc_8A3F
+		sub	a
+		ld	(byte_8B40), a
+		ld	(byte_8B25), a
+		ld	(byte_8B32), a
+		ld	(byte_8B3F), a
+		ret
+
+loc_8A3F:				
+		cp	11h
+		jr	nz, loc_8A4F
+		ld	(ix+4),	l
+		ld	(ix+5),	h
+		set	7, (ix+8)
+		jr	loc_89FA
+
+loc_8A4F:				
+		cp	10h
+		jr	nz, loc_8A6D
+		bit	7, (ix+8)
+		jr	z, loc_8A60
+		res	7, (ix+8)
+		ld	(ix+6),	c
+
+loc_8A60:				
+		dec	(ix+6)
+		jr	z, loc_89FA
+		ld	l, (ix+4)
+		ld	h, (ix+5)
+		jr	loc_89FA	
+	
+	
+	
+	
+	
+	
+	
+	
+loc_8A6D:				
+		cp	2
+		jr	nz, loc_8A7F
+		ld	a, c
+		rrca
+		rrca
+		rrca
+		rrca
+		and	0Fh
+		ld	(ix+7),	a
+		ld	(ix+2),	1
+
+loc_8A7F:				
+		cp	1Dh
+		jr	nz, loc_8A91
+		ld	a, (byte_8B42)
+
+loc_8A86:                              ;is it really used?
+		cp      5
+		jr      z, loc_8A8B
+		dec     a
+
+loc_8A8B:                               
+		ld      (byte_8B41), a
+		ld      (byte_8B42), a
+
+loc_8A91:				
+		cp	1Bh
+		jr	nz, loc_8A9C
+		ld	a, (byte_8B43)
+		add	a, c
+		ld	(byte_8B43), a
+
+loc_8A9C:				
+		jp	loc_89FA	
+	
+	
+	
+	
+	
+	
+
+
+	
+	
+loc_88AA:				
+		inc	hl
+		ld	e, a
+		and	0F0h ; 'ð'
+		rrca
+		rrca
+		rrca
+		rrca
+		ld	c, a
+		ld	a, 3
+		sub	b
+		add	a, 8
+		call	sub_88F2
+		ld	a, e
+		and	0Fh
+		add	a, a
+		ld	c, a
+		jr	z, loc_88C6
+		res	2, (iy+2)
+
+loc_88C6:				
+		ld	a, 6
+		call	sub_88F2
+		ld	a, (hl)
+		push	hl
+		inc	a
+		ld	h, 0
+		ld	l, a
+		jr	z, loc_88D7
+		res	7, (iy+2)
+
+loc_88D7:				
+		add	hl, hl
+		add	hl, hl
+		ld	c, l
+		ld	a, 3
+		sub	b
+		add	a, a
+		call	sub_88F2
+		ld	c, h
+		inc	a
+		call	sub_88F2
+		pop	hl
+		inc	hl
+		ld	(ix+0),	l
+		ld	(ix+1),	h
+		inc	(ix+2)
+		ret	
+	
+	
+	
+	
+	
+sub_8891:				
+		ld	l, (ix+0)
+		ld	h, (ix+1)
+		ld	a, (hl)
+		and	a
+		jr	nz, loc_88AA
+		res	7, (iy+1)
+		ld	a, 3
+		sub	b
+		add	a, 8
+		ld	c, 0
+		call	sub_88F2
+		ret	
+	
+	
+	
+	
+	
+	
+	
+sub_B3EF:				
+		di
+		out	(0A0h),	a
+		push	af
+		ld	a, e
+		ei
+		out	(0A1h),	a
+		pop	af
+		ret	
+	
+	
+	
+sub_88F2:				
+		push	hl
+		push	de
+		ld	e, c
+		ld	hl, sub_B3EF
+		call	sub_B3EF
+		pop	de
+		pop	hl
+		ret	
+	
+	
+	
+	
+sub_8AC1:	
+		add	a, l
+		ld	l, a
+		ret	nc
+		inc	h
+		ret	
+	
+	
+	
+	;called ingame!
+sub_8AC6:				
+		ld	d, 0
+		ld	ix, word_8B19
+		call	sub_8ADA
+		ld	ix, word_8B26
+		call	sub_8ADA
+		ld	ix, word_8B33
+
+sub_8ADA:				
+		ld	a, (ix+2)
+		and	a
+		ret	z
+		ld	e, a
+		ld	a, (ix+7)
+		add	a, a
+		ld	hl, loc_328	; guarrada here!!!!!
+		call	sub_8AC1
+		ld	a, (hl)
+		inc	hl
+		ld	h, (hl)
+		ld	l, a
+		add	hl, de
+		ld	c, (hl)
+		ld	a, (byte_8B43)
+		add	a, c
+		ld	c, a
+		and	0Fh
+		ld	(ix+0Ch), a
+		inc	(ix+2)
+		bit	4, c
+		ret	z
+		sub	a
+		ld	(ix+2),	a
+		ld	(ix+0Ch), a
+		ret	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+sub_8963:				
+		ld	a, (byte_8B40)
+		and	a
+		ret	z
+		ld	ix, byte_8B40
+		dec	(ix+1)
+		jr	z, loc_8976
+		call	sub_8AC6
+		jr	loc_8991
+
+
+loc_8976:				
+		ld	a, (ix+2)
+		ld	(ix+1),	a
+		ld	ix, word_8B19
+		call	loc_89E2
+		ld	ix, word_8B26
+		call	loc_89E2
+		ld	ix, word_8B33
+		call	loc_89E2
+
+loc_8991:				
+		ld	ix,unk_8B23
+		sub	a
+		ld	c, (ix+0)
+		call	sub_88F2
+		inc	a
+		ld	c, (ix+1)
+		call	sub_88F2
+		ld	a, 8
+		ld	c, (ix+2)
+		call	sub_88F2
+		ld	ix, 8B30h
+		ld	a, 2
+		ld	c, (ix+0)
+		call	sub_88F2
+		inc	a
+		ld	c, (ix+1)
+		call	sub_88F2
+		ld	a, 9
+		ld	c, (ix+2)
+		call	sub_88F2
+		ld	ix, 8B3Dh
+		ld	a, 4
+		ld	c, (ix+0)
+		call	sub_88F2
+		inc	a
+		ld	c, (ix+1)
+		call	sub_88F2
+		ld	a, 0Ah
+		ld	c, (ix+2)
+		call	sub_88F2
+		ret	
+	
+	
+
+	
+	
+sub_8837:				
+		push	de
+		push	ix
+		push	iy
+		call	sub_8963 
+		ld	iy, unk_8B16
+		ld	a, (iy+1)
+		and	7
+		ld	a, 0B8h
+		ld	(iy+2),	a
+		jr	z, loc_8883
+		ld	ix, unk_8B0A
+		ld	b, 3
+
+loc_8855:				
+		rrc	(iy+2)
+		rrc	(iy+1)
+		jr	nc, loc_886A
+		bit	2, (iy+1)
+		push	bc
+		jr	z, loc_8869
+		call	sub_8891		;----------------------
+
+loc_8869:				
+		pop	bc
+
+loc_886A:				
+		inc	ix
+		inc	ix
+		inc	ix
+		inc	ix
+		djnz	loc_8855
+		ld	a, (iy+1)
+		rlca
+		rlca
+		rlca
+		ld	(iy+1),	a
+		ld	a, (iy+2)
+		rlca
+		rlca
+		rlca
+
+loc_8883:				
+		and	0B8h
+		ld	c, a
+		ld	a, 7
+		call	sub_88F2
+		pop	iy
+		pop	ix
+		pop	de
+		ret	
+	
+	
+	
+	
+	
+sub_B468:				
+		push	bc
+		push	hl
+		inc	(iy+18h)
+		call	sub_8837 
+		ld	a, (loc_8499)
+		or	a
+		jr	z, loc_B47C
+		dec	a
+		ld	(loc_8499), a
+		jr	nz, loc_B480
+
+loc_B47C:				
+		set	1, (iy-1)
+
+loc_B480:				
+		pop	hl
+		pop	bc
+		ret	
+	
+	
+;ISR
+loc_B45B:				
+		push	af
+		in	a, (99h)
+		ld	a, (loc_84D5)
+		or	a
+		call	nz, sub_B468
+		pop	af
+		ei
+		ret	
+	
+	
+	
+sub_B9E6:
+		add	a, a
+		ld	e, a
+		ld	d, 0
+		ld	hl, unk_B9F4
+		add	hl, de
+		ld	b, (hl)
+		inc	hl
+		ld	c, (hl)
+		add	a, a
+		add	a, a
+		ret	
+	
+	
+	
+sub_BA6F:				
+		call	sub_BA84	; port and counter
+		ld	a, l
+		add	a, 8
+		ld	l, a
+		call	sub_BA84	; port and counter
+		ld	a, l
+		sub	10h
+		ld	l, a
+		call	sub_BA84	; port and counter
+		ld	a, l
+		add	a, 8
+		ld	l, a
+
+sub_BA84:				
+		ld	bc, 898h
+
+loc_BA87:				
+		outi
+		jp	nz, loc_BA87
+		ret	
+	
+	
+
+	
+	
+	
+sub_BA55:				
+		ld	de, 3D80h
+		call	sub_B444	; set VRAM pointer
+		ld	hl, loc_800
+		ld	b, 0Ah
+
+loc_BA60:				
+		push	bc
+		call	sub_BA6F
+		pop	bc
+		djnz	loc_BA60
+		ld	hl, unk_BC00
+		ld	a, 4
+		jp	sub_B587	
+	
+
+	
+
+
+sub_B587:				
+		outi
+		jp	nz, sub_B587
+		dec	a
+		jr	nz, sub_B587
+		ret
+
+
+
+sub_B444:				
+		di
+		ld	a, e
+		out	(99h), a
+		ld	a, d
+		or	40h
+		out	(99h), a
+		ret
+	
+	
+	
+	
+
+
+
+
+
+
+;ROM/RAM routines //////////////////////////////////////
+set_ram_pag0:
+	;di
+	;primary slot
+	in	a,[#a8]
+	and	11111100b
+	or	00000011b		;slot 3
+	out	[#a8],a
+	;secondary slot
+	ld	a,[#ffff]
+	cpl
+	and	11111100b
+	or	00000010b		;subslot 2
+	ld	[#ffff],a
+	
+	ld	a,3
+	out	[#fc],a			;set mem page
+	
+	;ei
+	ret
+		
+set_ram_pag1:
+	;di
+	;primary slot
+	in	a,[#a8]
+	and	11110011b
+	or	00001100b		;slot 3
+	out	[#a8],a
+	;secondary slot
+	ld	a,[#ffff]
+	cpl
+	and	11110011b
+	or	00001000b		;subslot 2
+	ld	[#ffff],a
+	
+	ld	a,2
+	out	[#fd],a			;set mem page
+	
+	;ei
+	ret
+
+set_ram_pag2:
+	;di
+	;primary slot
+	in	a,[#a8]
+	and	11001111b
+	or	00110000b		;slot 3
+	out	[#a8],a
+	;secondary slot
+	ld	a,[#ffff]
+	cpl
+	and	11001111b
+	or	00100000b		;subslot 2
+	ld	[#ffff],a
+	
+	ld	a,1
+	out	[#fe],a			;set mem page
+	
+	;ei
+	ret
+
+set_ram_pag3:
+	;di
+	;primary slot
+	in	a,[#a8]
+	and	00111111b
+	or	11000000b		;slot 3
+	out	[#a8],a
+	;secondary slot
+	ld	a,[#ffff]
+	cpl
+	and	00111111b
+	or	10000000b		;subslot 2
+	ld	[#ffff],a
+	
+	ld	a,0
+	out	[#ff],a			;set mem page
+	
+	;ei
+	ret
+
+
+
+set_rom_page_2:
+	;di
+
+	in	a,[#a8]
+	and	11001111b
+	or	00010000b		;slot 1
+	out	[#a8],a
+
+	;ei
+	ret
+	
+	
+set_rom_page_1:
+	;di
+
+	in	a,[#a8]
+	and	11110011b
+	or	00010000b		;slot 1
+	out	[#a8],a
+
+	;ei
+	ret
+	
+	
+	
+loc_328:
+		incbin "block_0328_05ff.bin" ;
+
+loc_376		equ 	(#376 - #328) + loc_328
+
+
+loc_600_67f:
+		incbin "block_0600_067f.bin" 
+		
+loc_800:
+		incbin "block_0800_093f.bin"
+loc_A00:
+		incbin "block_0a00_0e7f.bin"
+sub_2200:
+		incbin "block_2200_2257.bin"
+
+loc_73DA:
+		incbin "block_73da_7bb0.bin"
+
+loc_77B0 	equ		loc_73DA + (#77B0 - #73DA)
+
+
+unk_B9F4:
+		db	#09,#8E,#05,#D8,#0B,#32,#03,#64				;related with sprites displayed ..shooting or hand fight
+unk_BC00:
+		incbin "block_bc00_bfff.bin"
+unk_C300:
+		incbin "block_c300_c8ff.bin"
+default_score_table:
+		incbin "block_8cc2_8db2_default_score_table.bin"
+	
+	
+	
+	
+;SELF MODIFYING CODE!!!!!! ... meant to be loaded on RAM	
+	
+	
+sub_B4E1:				
+		push	hl
+		push	de
+
+loc_B4E3:				;initial value????
+		ld	hl, 0D431h ;SELF MODIFYING CODE!!!!!!
+		dec	hl
+		ld	a, l
+		ld	d, a
+		dec	l
+		ld	a, h
+		add	a, l
+		ld	e, a
+		sbc	hl, de
+		ld	(loc_B4E3+1), hl
+		ld	a, r
+		sub	l
+		pop	de
+		pop	hl
+		ret		
+	
+	
+	
+sub_99C1:				
+		bit	7, (ix+14h)
+		ret	nz
+		ld	a, (byte_8403)
+		bit	6, (iy-1)
+		jr	z, loc_99D0
+		sub	a
+
+loc_99D0:				
+		ld	(ix+0Ch), a
+		ld	(ix+0Dh), 0FFh
+		ld	(ix+0Eh), 1
+		call	sub_AA6E
+		push	ix
+		ld	a, ixl
+		and	20h ; ' '
+		ld	ix, loc_8420
+		jr	z, loc_99EE
+		ld	ix, loc_8440
+
+loc_99EE:				
+		ld	a, (ix+0)
+		and	7Ch ; '|'
+		ld	c, a
+		ld	a, (ix+1)
+		and	7Ch ; '|'
+		ld	b, a
+		pop	ix
+		ld	a, b
+		or	c
+		jr	nz, loc_9A04
+		ld	bc, (loc_8492)
+
+loc_9A04:				
+		call	sub_AD6C
+		ld	a, 80h ; '€'
+		ld	(byte_B1E5), a    ; SELF MODIFING CODE !!!!!!!!!!!!!!!!!!!!!!
+		call	loc_B1E3
+		ex	af, af'
+		rla
+		jr	c, sub_9A2D
+		push	hl
+		call	sub_B1B6		;TODO!!!!!!!!!!!!!!!!
+		pop	hl
+		ex	af, af'
+		and	55h ; 'U'
+		scf
+		jr	z, loc_9A41
+		ld	e, a
+		and	4
+		jr	nz, loc_9A24
+		ld	a, e
+
+loc_9A24:				
+		call	sub_B215
+		call	sub_9D90
+		call	sub_B13B
+
+sub_9A2D:				
+		ld	(ix+0),	c
+		ld	(ix+1),	b
+		bit	7, (ix+14h)
+		jr	nz, loc_9A41
+		ld	a, (ix+0Bh)
+		and	3Fh ; '?'
+		ld	(ix+0Bh), a
+
+loc_9A41:				
+		ld	a, 36h ; '6'
+		ld	(byte_B1E5), a
+		ret
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	ds	#8000 - $			;megarom pag 0	

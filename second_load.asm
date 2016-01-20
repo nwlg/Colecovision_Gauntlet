@@ -60,6 +60,26 @@ loc_730F	equ	#730F
 
 */
 
+
+loc_E800	equ		#0200			;stack
+
+byte_FFFD	equ		#1				;player 1 preselected character
+byte_FFFE	equ		#2				;player 2 preselected character
+
+loc_8433	equ		#3
+loc_8435	equ		#4
+loc_842F	equ		#5
+loc_8453	equ		#6
+loc_8455	equ		#7
+loc_844F	equ		#8
+byte_D380	equ		#9
+
+loc_D330	equ		#69				;#48 bytes ... until #B1
+loc_D378	equ		loc_D330 + #48
+loc_D37A	equ		loc_D378 + 2
+loc_D37C	equ		loc_D330 + #4c
+loc_D37F	equ		loc_D37C + 2
+
 	org 	#0000
 
 
@@ -67,13 +87,20 @@ loc_730F	equ	#730F
 
 sub_0:					; CODE XREF: sub_4300+1967p RAM:67E6p	...
 		nop
-		rst	38h
-		rst	38h
-		rst	38h
-		rst	38h
-		rst	38h
-		rst	38h
-		rst	38h
+		;rst	38h
+		db		3		;default player 1
+		db		1		;default player 2
+		;rst	38h
+		;rst	38h
+		db		0		;loc_8433
+		db		0		;loc_8435
+		;rst	38h
+		;rst	38h
+		db		#9		;loc_842F
+		;rst	38h
+		db		#8		;loc_8453
+		;rst	38h
+		db		#0		;loc_8455
 ; End of function sub_0
 
 
@@ -82,8 +109,10 @@ sub_0:					; CODE XREF: sub_4300+1967p RAM:67E6p	...
 
 sub_8:					; CODE XREF: sub_4300+191Ap
 					; sub_4300+191Cp ...
-		rst	38h
-		rst	38h
+		;rst	38h
+		db		#5		;loc_844F
+		;rst	38h
+		db		#0		;byte_D380
 		rst	38h
 		rst	38h
 		rst	38h
@@ -176,7 +205,7 @@ sub_30:					; CODE XREF: sub_706C+3Ap sub_706C+FBp ...
 
 ; =============== S U B	R O U T	I N E =======================================
 
-
+;ISR HOOK !!!!!!!!!!!!!!!!!!!!! *****************************************************
 sub_38:					; CODE XREF: sub_0+1p sub_0+2p ...
 		rst	38h
 
@@ -229,14 +258,14 @@ loc_39:					; DATA XREF: sub_E0F4-2725w
 		rst	38h
 		rst	38h
 		rst	38h
+		rst	38h ;#69  loc_D330
 		rst	38h
 		rst	38h
 		rst	38h
 		rst	38h
 		rst	38h
 		rst	38h
-		rst	38h
-		rst	38h
+		rst	38h ;#70
 		rst	38h
 		rst	38h
 		rst	38h
@@ -490,8 +519,8 @@ sub_FF:					; CODE XREF: sub_7A3E+A9p
 
 sub_100:				; CODE XREF: sub_C901+2A2p
 					; sub_706C+616Dj ...
-		rst	38h
-		rst	38h
+		rst	38h			
+		rst	38h			
 		rst	38h
 		rst	38h
 		rst	38h
@@ -33914,13 +33943,13 @@ loc_842C:				; DATA XREF: sub_9825+15r
 		nop
 		nop
 
-loc_842F:				; DATA XREF: sub_E0F4-2757w
+;loc_842F:				; DATA XREF: sub_E0F4-2757w
 		add	hl, bc
 		nop
 		nop
 		nop
 
-loc_8433:				; DATA XREF: sub_9AB4+6r
+;loc_8433:				; DATA XREF: sub_9AB4+6r
 					; sub_E0F4-275Fw
 		nop
 
@@ -33928,7 +33957,7 @@ loc_8434:				; DATA XREF: sub_8DB8+Cr
 					; sub_E0F4-2E4Cr ...
 		add	a, b
 
-loc_8435:				; DATA XREF: sub_9479+Ar
+;loc_8435:				; DATA XREF: sub_9479+Ar
 					; sub_E0F4-275Bw
 		nop
 		nop
@@ -33968,18 +33997,18 @@ loc_844C:				; DATA XREF: sub_9825+1Dr
 		nop
 		nop
 
-loc_844F:				; DATA XREF: sub_E0F4-2746w
+;loc_844F:				; DATA XREF: sub_E0F4-2746w
 		dec	b
 		nop
 		nop
 		nop
 
-loc_8453:				; DATA XREF: sub_9AB4+17r
+;loc_8453:				; DATA XREF: sub_9AB4+17r
 					; sub_E0F4-274Ew
 		ex	af, af'
 		add	a, b
 
-loc_8455:				; DATA XREF: sub_9479:loc_948Er
+;loc_8455:				; DATA XREF: sub_9479:loc_948Er
 					; sub_E0F4-274Aw
 		nop
 		nop
@@ -34734,7 +34763,7 @@ sub_8787:				; CODE XREF: RAM:90FDp	sub_9298+8Ap ...
 		push	hl
 		push	ix
 		push	af
-		ld	hl, 8B40h
+		ld	hl, byte_8B40
 		bit	1, (hl)
 		jr	z, loc_8799
 		ld	(byte_8B0D), a
@@ -34750,7 +34779,7 @@ loc_8799:				; CODE XREF: sub_8787+Bj
 
 loc_87A1:				; CODE XREF: sub_8787+10j sub_8787+14j
 		ld	d, a
-		ld	ix, 8B0Ah
+		ld	ix, unk_8B0A
 		ld	b, 3
 		ld	l, 9
 		ld	h, l
@@ -34767,7 +34796,7 @@ loc_87AB:				; CODE XREF: sub_8787+34j
 		djnz	loc_87AB
 		ld	l, h
 		ld	a, (byte_8B17)
-		ld	ix, 8B0Ah
+		ld	ix, unk_8B0A
 		ld	b, 3
 ; End of function sub_8787
 
@@ -34778,18 +34807,8 @@ loc_87C7:				; CODE XREF: sub_87CF+5j
 		jr	nc, loc_87FD
 		inc	ix
 		inc	ix
-; END OF FUNCTION CHUNK	FOR sub_87CF
-; ---------------------------------------------------------------------------
-		db 0DDh ; Ý
-
-; =============== S U B	R O U T	I N E =======================================
-
-
-sub_87CF:				; CODE XREF: sub_8000:loc_80DDp
-
-; FUNCTION CHUNK AT 87C7 SIZE 00000007 BYTES
-
-		inc	hl
+loc_87CE:
+		inc	ix
 		inc	ix
 		sla	l
 		djnz	loc_87C7
@@ -35214,19 +35233,15 @@ loc_8A7F:				; CODE XREF: RAM:8A6Fj
 		cp	1Dh
 		jr	nz, loc_8A91
 		ld	a, (byte_8B42)
-; ---------------------------------------------------------------------------
-byte_8A86:	db 0FEh		; DATA XREF: RAM:8294w
-		db    5
-		db  28h ; (
-		db    1
-		db  3Dh ; =
-		db  32h ; 2
-		db  41h ; A
-		db  8Bh ; ‹
-		db  32h ; 2
-		db  42h ; B
-		db  8Bh ; ‹
-; ---------------------------------------------------------------------------
+
+loc_8A86:                               ; DATA XREF: RAM:8294w
+		cp      5
+		jr      z, loc_8A8B
+		dec     a
+
+loc_8A8B:                               ; CODE XREF: RAM:8A88j
+		ld      (byte_8B41), a
+		ld      (byte_8B42), a
 
 loc_8A91:				; CODE XREF: RAM:8A81j
 		cp	1Bh
@@ -35252,7 +35267,7 @@ sub_8A9F:				; CODE XREF: RAM:8A0Fj	RAM:8A2Aj ...
 loc_8AA6:				; CODE XREF: RAM:89FFj
 		call	sub_8A9F
 		add	a, a
-		ld	hl, 376h
+		ld	hl, loc_376
 		call	sub_8AC1
 		ld	a, (hl)
 		ld	(ix+0Ah), a
@@ -35393,7 +35408,7 @@ loc_8B50:				; CODE XREF: RAM:8BD1j
 		ld	c, (ix+7)
 		sla	c
 		sla	c
-		ld	hl, 8DB2h
+		ld	hl, unk_8DB2
 		ld	a, (ix+3)
 		call	sub_8BFC
 		ld	a, (ix+4)
@@ -35418,7 +35433,7 @@ loc_8B50:				; CODE XREF: RAM:8BD1j
 
 loc_8B92:				; CODE XREF: RAM:8BC6j
 		push	ix
-		ld	hl, 8DB2h
+		ld	hl, unk_8DB2
 		ld	b, 3
 
 loc_8B99:				; CODE XREF: RAM:8BAAj
@@ -35561,7 +35576,7 @@ loc_8C44:				; CODE XREF: RAM:8C4Cj
 
 ; =============== S U B	R O U T	I N E =======================================
 
-
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;PAINTS SCORE TABLE!!!!
 sub_8C4F:				; CODE XREF: RAM:8C45p
 		push	de
 		exx
@@ -35649,7 +35664,7 @@ loc_8CAF:				; CODE XREF: sub_8CA1+6j sub_8CA1+Aj
 
 sub_8CB4:				; CODE XREF: RAM:8B89p	RAM:8C24p
 		ld	ix,  loc_8C85+1
-		ld	de, 3Ch
+		ld	de, 3Ch			;bytes per character score table
 
 loc_8CBB:				; CODE XREF: sub_8CB4+Bj
 		add	ix, de
@@ -38265,7 +38280,7 @@ sub_9AB4:				; CODE XREF: sub_8504+22p sub_9737+Fp
 		jr	nz, loc_9AC6
 		ld	a, (loc_8433)
 		ld	b, (iy-5Dh)
-		ld	hl, 0D37Fh
+		ld	hl, loc_D37F
 		call	sub_9AD4
 
 loc_9AC6:				; CODE XREF: sub_9AB4+4j
@@ -38273,7 +38288,7 @@ loc_9AC6:				; CODE XREF: sub_9AB4+4j
 		ret	nz
 		ld	a, (loc_8453)
 		ld	b, (iy-3Dh)
-		ld	hl, 0D37Bh
+		ld	hl, loc_D37A+1
 ; End of function sub_9AB4
 
 
@@ -39946,11 +39961,11 @@ loc_A328:				; CODE XREF: sub_A2D9+49j
 
 sub_A32E:				; CODE XREF: sub_8504+34p
 		ld	ix, 8420h
-		ld	hl, 0D37Ch
+		ld	hl, loc_D37C
 		ld	b, 0
 		call	sub_A343
 		ld	ix, 8440h
-		ld	hl, 0D378h
+		ld	hl, loc_D378
 		ld	b, 4
 ; End of function sub_A32E
 
@@ -44188,7 +44203,7 @@ sub_B8C4:				; CODE XREF: RAM:8C27p
 
 ; ---------------------------------------------------------------------------
 ; START	OF FUNCTION CHUNK FOR sub_E0F4
-
+;****************************************************************************** BEGIN!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ******************************************
 loc_B8E1:				; CODE XREF: sub_E0F4:loc_8400j
 		ld	a, (byte_DFFF)
 		or	a
@@ -44223,25 +44238,25 @@ loc_B90F:				; CODE XREF: sub_E0F4-280Fj
 		out	(99h), a
 		ld	de, loc_680
 		ld	hl, unk_C900
-		ld	bc, 120h
+		ld	bc, 120h							;graphics???!!!!!!!!!!!!!!!!!!!!!!
 		ldir
 		ld	hl, word_C000
 		ld	de, loc_328
-		ld	bc, 2D8h
+		ld	bc, 2D8h							;?????????????????????????????????
 		ldir
 		ld	hl, loc_4400
 		ld	de, loc_1000
-		ld	bc, 3000h
+		ld	bc, 3000h							;????????????????????????????????
 		ldir
-		ld	de, loc_800
-		ld	bc, 800h
+		ld	de, loc_800							;hl=#7400
+		ld	bc, 800h							;????????????
 		ldir
-		ld	de, loc_73DA
+		ld	de, loc_73DA						;hl=#7c00
 		ld	bc, 400h
 		ldir
-		ld	de, loc_77B0
+		ld	de, loc_77B0						;hl=#8000
 		ld	bc, 400h
-		ldir
+		ldir									;de finishes at #7bb0
 		ld	de, 1A00h
 		call	sub_B444	; set VRAM pointer
 		ld	a, 0
@@ -44249,23 +44264,26 @@ loc_B90F:				; CODE XREF: sub_E0F4-280Fj
 loc_B966:				; CODE XREF: sub_E0F4-278Bj
 		out	(98h), a
 		inc	a
-		jr	nz, loc_B966
+		jr	nz, loc_B966						;cleans vram first third names table
 		ld	de, 3900h
 		call	sub_B444	; set VRAM pointer
-		ld	hl, loc_A00
+		ld	hl, loc_A00							;some sprite data (#a00 to #e80)(#480 bytes) (VRAM from #3900 until #3d80)
 		ld	a, 5
 		ld	bc, 8098h	; port and counter
-		call	sub_B587
-		call	sub_BA55
-		ld	de, 3300h
+		call	sub_B587						;load some sprites generation data 
+												;no from #3800, it's from #3900
+		call	sub_BA55						;load more sprite data (#800 to #940) (vram up to #3ec0) 
+												;then load last sprites and begining of tiles definition(this is probably wrong!) 
+												;from #bc00 to #c000
+		ld	de, 3300h							;setting some tiles color (5)!!!!
 		call	sub_B444	; set VRAM pointer
 		ld	a, 5
 
 loc_B987:				; CODE XREF: sub_E0F4-276Aj
 					; sub_E0F4-2767j
-		out	(c), e
+		out	(c), e								;setting some tiles color(5)!!!!
 		nop
-		djnz	loc_B987
+		djnz	loc_B987						
 		dec	a
 		jr	nz, loc_B987
 		ld	a, (byte_FFFD)	; player 1 value
@@ -44284,10 +44302,10 @@ loc_B987:				; CODE XREF: sub_E0F4-276Aj
 		ld	(loc_844F), a
 		ld	de, loc_7A0
 		ld	hl, sub_2200
-		ld	bc, 58h
+		ld	bc, 58h			;probably some graphics
 		ldir
 		ld	hl, unk_C300
-		ld	de, loc_4000
+		ld	de, loc_4000	;????????????????????????
 		ld	bc, 600h
 		ldir
 		ld	a, 0C3h		; setting interrupt service routine vector
@@ -50649,7 +50667,7 @@ loc_D323:				; DATA XREF: sub_B483+6o
 		ccf
 		call	m, sub_F40
 
-loc_D330:				; DATA XREF: sub_94C4o	sub_B590+36o
+;loc_D330:				; DATA XREF: sub_94C4o	sub_B590+36o
 		ret	p
 		nop
 		nop
@@ -50728,7 +50746,8 @@ loc_D375:				; CODE XREF: sub_706C:loc_D365j
 		nop
 ; END OF FUNCTION CHUNK	FOR sub_706C
 ; ---------------------------------------------------------------------------
-byte_D380:	db 0			; DATA XREF: sub_E0F4-2720w
+;byte_D380:	db 0			; DATA XREF: sub_E0F4-2720w
+		db	0
 		db  40h ; @
 		db    1
 		db  8Ah ; Š
@@ -56137,7 +56156,7 @@ sub_E701:				; CODE XREF: sub_C901+27Ap
 		rst	38h
 		rst	38h
 
-loc_E800:				; DATA XREF: sub_E0F4-27FEo
+;loc_E800:				; DATA XREF: sub_E0F4-27FEo
 					; sub_E0F4-27E4o
 		rst	38h
 		rst	38h
@@ -62427,9 +62446,10 @@ nullsub_12:	ret
 		db 0FFh
 byte_FFFC:	db 3Fh			; CODE XREF: sub_4300+1909p
 					; sub_7A3E-E35p ...
-byte_FFFD:	db 3			; DATA XREF: sub_E0F4-2765r
-byte_FFFE:	db 0			; CODE XREF: sub_4300+2CDAp
-					; sub_4300+98BDp
+;byte_FFFD:	db 3			; DATA XREF: sub_E0F4-2765r
+		db	0
+;byte_FFFE:	db 0			; CODE XREF: sub_4300+2CDAp
+		db	0; sub_4300+98BDp
 					; DATA XREF: ...
 byte_FFFF:	db 0FFh		; CODE XREF: sub_706C+61DDj
 					; sub_706C+624Ap ...

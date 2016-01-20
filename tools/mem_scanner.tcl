@@ -1,6 +1,13 @@
 array set mem_location {}
 set wp_handler 0
 
+
+
+puts "writes down where memory was written"
+puts "Commands available:"
+puts "start_scanner"
+puts "stop_scanner <filename>"
+
 proc start_scanner {} {
 	global mem_location
 	global wp_handler
