@@ -100,9 +100,12 @@ byte_D380		equ		loc_D330 + (#D380 - #D330)    ;#48 bytes
 byte_F3E0		equ		loc_D323 + (#180*2)	+ 2+ 2	;TODO F3E0 RG1SAV Content of VDP(1) register (R#1)
 
 
-loc_600			equ		byte_F3E0 + 1;#7f bytes readonly???
+loc_600			equ		byte_F3E0 + 1;#80 bytes readonly???
 
 score_table		equ		loc_600 + #80; #f0 bytes
+
+
+self_modifyng_code_area		equ		score_table + #f0 ; end_self_modifying_code - begin_self_modifying_code
 
 
 
@@ -112,7 +115,9 @@ loc_7A0			equ		sub_2200	;#58  bytes
 ;loc_4000		equ		#4000	;#600 bytes ... MUST BE MOVED!
 
 
-word_C000		equ		#4000	;first stack pointer (it should be #8000)
+unk_C800		equ		#6000		;Beware of this!! data_block0 must be patched at #7d #7e
+
+word_C000		equ		#8000	;first stack pointer (it should be #8000)
 
 
 	
@@ -153,11 +158,39 @@ BEGIN:
 
 	
 		;rom page 1 already set
-		call	set_rom_page_2
+		;call	set_rom_page_2
+
+;set_rom_page_2:
+		in	a,[#a8]
+		and	11001111b
+		or	00010000b		;slot 1
+		out	[#a8],a
+
+
+
 
 		call	set_ram_pag3
 	
 		call	set_ram_pag0
+	
+	
+		jp		#8000
+
+
+		ds	#8000 - $			;megarom pag 0		
+		
+;megarom page 1
+		
+		org #8000
+		
+		call	set_ram_pag1
+	
+		;load self_modifying code in RAM
+		ld		hl,begin_self_modifying_code
+		ld		de,self_modifyng_code_area
+		ld		bc, end_self_modifying_code - begin_self_modifying_code
+		ldir
+	
 	
 		;set players
 		ld		a,1
@@ -285,6 +318,24 @@ loc_B25E:
 		ld	(loc_842C), a
 		ld	(loc_844C), a
 		call	sub_B34C	;UP TO HERE!!! WAITING to press fire!
+		;fire pressed
+		call	sub_B4E1	;random number here!!! ... and selfmodiying code .... REVIEW!!!!!!!!!!!!! it's not probably right!!!!!!!!!!!!
+		and	3
+		add	a, 2
+		ld	(loc_84BA), a
+
+loc_B27F:				
+		call	sub_B590		
+		di
+		call	sub_B2CA              
+		
+		ld	(iy+18h), 0
+		ld	(iy+20h), 40h 
+		ei							
+		call	loc_8F81			;LEVEL X
+		call	sub_B546			
+		call	sub_8504			;STARTS THE GAME!!!! (finally!) @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+		
 
 		;**********************
 		;
@@ -326,60 +377,41 @@ loc_B35C:
 		jr	loc_B359	; looping here to show score table
 ; ---------------------------------------------------------------------------
 
-loc_B370:				
-		;TODO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		jr		$
+loc_B370:				; CODE XREF: sub_B34C+1Aj
+		ld	de, 0
+		ld	b, 0
+		call	sub_B5D9
+		ld	de, 2000h
+		ld	b, 0F0h	
+		call	sub_B5D9
+		bit	7, (iy+4Dh)
+		;not needed
+		;ret	nz
+/*
+		;NO FOR COLECO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		;Cassete motor on!!! & more stuff (caps on,....)
+		ld	a, 0Fh
+		out	(0AAh),	a
+		
+		;writes rewind tape to start of side 2.....
+		ld	ix, 0B3AFh
+		ld	de, 500h
+		call	sub_8EA0
+		ld	de, 700h
+		call	sub_8EA0
+		ld	de, 900h
+		call	sub_8EA0
+		ld	de, 0B00h
+		call	sub_8EA0
 
 
-
-
-
-
-
-
-
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	/*
-	
-sub_9A2D:				; CODE XREF: sub_99C1+50j sub_B2CA+43p ...
-		ld	(ix+0),	c
-		ld	(ix+1),	b
-		bit	7, (ix+14h)
-		jr	nz, loc_9A41
-		ld	a, (ix+0Bh)
-		and	3Fh ; '?'
-		ld	(ix+0Bh), a
-
-loc_9A41:				; CODE XREF: sub_99C1+5Bj sub_9A2D+Aj
-		ld	a, 36h ; '6'
-		ld	(byte_B1E5), a
-		ret	
-	
-	*/
-	
-	
+loc_B3A5:				
+		call	sub_B40B		;checks keyboard & joysticks!!!!!!!!!!!!!!!!!!! :-)
+		bit	0, (iy+8)
+		jr	nz, loc_B3A5		;until is pressed (space) (row 8 bit 0)
+		;NO FOR COLECO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+		ret
 
 
 
@@ -390,6 +422,1470 @@ loc_9A41:				; CODE XREF: sub_99C1+5Bj sub_9A2D+Aj
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;************** MAIN LOOP !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+sub_8504:				
+		jr		$		
+		/*	
+		call	sub_98E3
+		call	sub_A27D
+		call	loc_B4F8
+		call	loc_8673
+		call	sub_A2D9
+		call	sub_AA93
+		call	sub_9017
+		bit	6, (iy-1)
+		call	nz, sub_8F1E
+		call	loc_B709
+		call	sub_9A47
+		call	sub_9AB4
+		call	sub_9825
+		call	sub_AFFE
+		call	loc_A8C1
+		call	sub_972C
+		call	sub_8DB8
+		call	sub_A32E
+		ld	a, (loc_84A0+1)
+		or	a
+		jr	z, loc_8545
+		dec	a
+		ld	(loc_84A0+1), a
+
+loc_8545:				
+		call	sub_8555
+		call	sub_A083
+		call	sub_864B
+		bit	7, (iy-2)
+		jr	z, sub_8504
+		ret
+*/
+
+
+
+
+sub_B585:				
+		ld	a, 8
+sub_B587:				
+		outi
+		jp	nz, sub_B587
+		dec	a
+		jr	nz, sub_B587
+		ret
+
+
+sub_B546:				
+					
+		call	sub_B5E9
+		ld	de, 0
+		call	sub_B444
+		ld	hl,  loc_2800
+		ld	bc, 98h	; ''
+		call	sub_B585
+		ld	hl,  loc_2800
+		ld	bc, 98h	; ''
+		call	sub_B585
+		ld	de, 2000h
+		call	sub_B444
+		ld	hl, 2000h
+		ld	bc, 98h	; ''
+		call	sub_B585
+		ld	hl, 2000h
+		ld	bc, 98h	; ''
+		call	sub_B585
+		ld	hl,  loc_2800
+		ld	de, word_C000
+		ld	bc, 800h
+		ldir
+		ret
+
+
+
+sub_A257:				
+		bit	2, (iy-2)
+		jp	z, sub_B483
+		res	2, (iy-2)
+		ld	b, 82h ; ''
+		bit	5, (iy-2)
+		jr	nz, loc_A271
+		ld	a, 10h
+		call	sub_8787
+		ld	b, 32h ; '2'
+
+loc_A271:				
+		push	bc
+		call	sub_979C	; save controllers status
+		halt
+		halt
+		pop	bc
+		djnz	loc_A271
+		jp	sub_B483
+
+
+
+
+
+
+
+sub_88FE:				
+		ld	a, 8
+		ld	(byte_8B41), a
+		ld	(byte_8B42), a
+		ld	a, 1
+		ld	bc, 5AAh
+		ld	de, 5C8h
+		ld	hl, 5E4h
+		jr	loc_891E
+
+
+sub_8913:				
+		ld	a, 2
+		ld	bc, 436h
+		ld	de, 440h
+		ld	hl, 46Eh
+
+loc_891E:				
+		ld	(byte_8B40), a
+		ld	(word_8B19), bc
+		ld	(word_8B26), de
+		ld	(word_8B33), hl
+		ld	a, 1
+		ld	(byte_8B22), a
+		ld	(byte_8B2F), a
+		ld	(byte_8B3C), a
+		dec	a
+		ld	(byte_8B43), a
+		ld	(byte_8B1B), a
+		ld	(byte_8B28), a
+		ld	(byte_8B35), a
+		ld	(byte_8B25), a
+		ld	(byte_8B32), a
+		ld	(byte_8B3F), a
+		ld	a, 7
+		ld	c, 38h ; '8'
+		call	sub_88F2
+		ld	c, 0
+		inc	a
+		call	sub_88F2
+		inc	a
+		call	sub_88F2
+		inc	a
+		call	sub_88F2
+		ret
+
+
+
+
+
+
+sub_8ECE:				
+		ld	c, a
+		cp	0Ah
+		jr	c, loc_8EE1
+		cp	64h ; 'd'
+		jr	c, loc_8EDC
+		ld	b, 64h ; 'd'
+		call	sub_8EE3
+
+loc_8EDC:				
+		ld	b, 0Ah
+		call	sub_8EE3
+
+loc_8EE1:				
+		ld	b, 1
+sub_8EE3:				
+		ld	l, 0
+		ld	a, c
+
+loc_8EE6:				
+		sub	b
+		jr	c, loc_8EED
+		ld	c, a
+		inc	l
+		jr	loc_8EE6
+		
+loc_8EED:				
+		ld	a, l
+
+sub_8EEE:				
+		and	0Fh
+		push	de
+		call	sub_8EFA
+		pop	de
+
+sub_8EF5:				
+		ld	a, e
+		add	a, 10h
+		ld	e, a
+		ret
+
+
+
+
+
+
+sub_8F15:				
+		inc	c
+sub_8F16:				
+		ld	a, c
+		exx
+		ld	bc, loc_800
+		jp	loc_B6F1
+
+
+
+sub_8EFA:				;Probably stage number with big digits or letters???????
+		push	bc
+		push	de
+		exx
+		pop	de
+		exx
+		add	a, a
+		add	a, a
+		ld	c, a
+		call	sub_8F16
+		call	sub_8F15
+		inc	d
+		push	de
+		exx
+		pop	de
+		exx
+		call	sub_8F15
+		call	sub_8F15
+		pop	bc
+		ret
+
+
+sub_8EEE:		
+		and	0Fh
+		push	de
+		call	sub_8EFA   
+		pop	de
+sub_8EF5:		
+		ld	a, e
+		add	a, 10h
+		ld	e, a
+		ret
+
+
+
+
+
+
+loc_8F81:                               
+                bit     4, (iy-2)
+                jr      z, loc_8F91
+                ld      de, 200h        ; VRAM
+                ld      ix, loc_450B
+                call    sub_8EA0
+
+loc_8F91:                             
+                ld      a, (loc_847E)
+                and     30h
+                jr      z, loc_8FB6
+                ld      ix, loc_451C
+                ld      de, 1100h       ; VRAM
+                call    sub_8EA0
+                ld      de, 1000h       ; VRAM
+                ld      ix,  loc_4529+2
+                bit     4, (iy-1)
+                jr      nz, loc_8FB3
+                ld      ix, loc_453A
+
+loc_8FB3:                               
+                call    sub_8EA0
+
+loc_8FB6:                               
+                bit     6, (iy-1)
+                jr      nz, unk_9001	; TODO: 	LOADED ON MEM
+                ld      de, 830h        ; probably VRAM
+                ld      ix, unk_8FF9
+                ld      c, 8
+
+loc_8FC5:                               
+                ld      a, (ix+0)
+                or      a
+                push    ix
+                call    nz, sub_8EEE   
+                call    z, sub_8EF5
+                pop     ix
+                inc     ix
+                dec     c
+                jr      nz, loc_8FC5
+                ld      a, (byte_8403)
+                call    sub_8ECE		
+                set     5, (iy-2)
+                call    sub_88FE
+                set     2, (iy-2)
+                call    sub_A257
+
+loc_8FEC:                               ; CODE XREF: RAM:6884j
+                res     5, (iy-2)
+                ld      a, 0Ah
+                ld      (byte_8B41), a
+                ld      (byte_8B42), a
+                ret
+
+
+
+
+
+
+loc_B4F8:                                                                    
+                ld      hl, loc_848B
+                ld      a, (loc_848D)
+                sub     22h
+                jr      nc, loc_B505
+loc_B502:                                 
+                sub     a
+                and     7Fh ; ''
+loc_B505:                             
+                add     a, 2
+                and     7Fh
+                cp      42h
+                jr      c, loc_B50F
+; ---------------------------------------------------------------------------
+word_B50D:      .dw 423Eh               ;TODO: WARNING??? SELF MODIFYING CODE????
+                                       
+; ---------------------------------------------------------------------------
+loc_B50F:                              
+                sub     (hl)
+                jr      z, loc_B520
+                and     7Fh
+                cp      40h
+                ld      a, (hl)
+                jr      c, loc_B51B
+                sub     4
+loc_B51B:                              
+                add     a, 2
+                and     7Fh
+                ld      (hl), a
+loc_B520:                               
+                inc     hl
+                ld      a, (loc_848E)
+                sub     14h
+                jr      nc, loc_B52B
+loc_B528:                                  
+                sub     a
+                and     7Fh ; ''
+loc_B52B:                              
+                add     a, 2
+                and     7Fh
+                cp      5Ah
+                jr      c, loc_B535
+; ---------------------------------------------------------------------------
+word_B533:      .dw 5A3Eh               ;TODO: WARNING??? SELF MODIFYING CODE????
+                                      
+; ---------------------------------------------------------------------------
+loc_B535:                              
+                sub     (hl)
+                ret     z
+                and     7Fh
+                cp      40h
+                ld      a, (hl)
+                jr      c, loc_B540
+                sub     4
+loc_B540:                              
+                add     a, 2
+                and     7Fh
+                ld      (hl), a
+                ret
+
+
+
+
+
+
+
+sub_A2D9:				
+		ld	hl, (loc_8420)
+		bit	7, (iy-54h)
+		jr	z, loc_A2EA
+		ld	hl, (loc_8440)
+		bit	7, (iy-34h)
+		ret	nz
+
+loc_A2EA:				
+		inc	h
+		inc	h
+		inc	l
+		inc	l
+		ld	c, h
+		ld	a, l
+		bit	7, (iy-34h)
+		jr	nz, loc_A303
+		ld	de, (loc_8440)
+		inc	e
+		inc	e
+		inc	d
+		inc	d
+		add	hl, de
+		srl	h
+		srl	l
+
+loc_A303:				
+		res	0, l
+		res	0, h
+		sub	l
+		jr	nc, loc_A30C
+		neg
+
+loc_A30C:			
+		and	7Fh 
+		cp	21h 
+		jr	c, loc_A316
+		ld	a, l
+		xor	40h ; '@'
+		ld	l, a
+
+loc_A316:			
+		res	7, l
+		ld	a, c
+		sub	h
+		jr	nc, loc_A31E
+		neg
+
+loc_A31E:				
+		and	7Fh 
+		cp	21h 
+		jr	c, loc_A328
+		ld	a, h
+		xor	40h 
+		ld	h, a
+
+loc_A328:		
+		res	7, h
+		ld	(loc_848D), hl
+		ret
+
+
+
+
+
+
+
+
+sub_B342:				
+		ld	a, (byte_8403)
+
+loc_B345:				
+		sub	c
+		ret	c
+		inc	b
+		jr	nz, loc_B345
+		dec	b
+		ret
+
+
+
+
+loc_A87E:					
+		ld	d, b
+		push	de
+		ld	de, 4
+		ld	hl, loc_5C00
+		dec	c
+		dec	c
+		dec	c
+		res	7, c
+		ld	a, b
+		sub	3
+		and	7Fh 
+		ld	(byte_A8B8), a
+		ld	a, (loc_8496)
+		or	a
+		jr	z, loc_A8A4
+		ld	b, a
+
+loc_A89A:				
+		ld	a, (hl)
+		sub	c
+		and	78h 
+		jr	z, loc_A8AC   ------------ - - - - 
+
+loc_A8A0:				
+		add	hl, de
+		djnz	loc_A89A
+		and	a
+
+loc_A8A4:				
+		pop	de
+		ld	b, d
+		inc	c
+		inc	c
+		inc	c
+		res	7, c
+		ret
+
+
+
+
+
+
+sub_9F09:				
+		call	sub_B4E1
+
+		ld	l, a
+		call	sub_B4E1
+		and	3
+		or	80h 
+		ld	h, a
+		ld	a, (hl)
+		or	a
+		jr	nz, sub_9F09
+		push	bc
+		push	hl
+		call	sub_9D90
+		call	loc_A87E
+		pop	hl
+		pop	bc
+		jr	c, sub_9F09
+		ld	(hl), c
+		ret
+
+
+
+
+
+
+
+sub_9EFC:				
+		call	sub_B4E1
+		and	7
+		cp	6
+		jr	nc, sub_9EFC
+		add	a, 19h
+		ld	c, a
+		ret
+
+
+
+
+
+sub_9F27:				
+		ld	a, (byte_8403)
+		cp	8
+		ret	c
+		ld	a, (loc_84BD)
+
+loc_9F30:				
+		bit	6, (iy-1)
+		jr	z, loc_9F38
+		srl	a
+
+loc_9F38:			
+		ld	c, a
+		call	sub_B4E1
+		cp	c
+		jr	c, loc_9F4C
+		call	sub_9EFC   ----------------------------- - - - 
+		call	sub_9F09
+		set	4, (iy-2)
+		call	sub_9F79
+
+loc_9F4C:				
+		bit	6, (iy-1)
+		ret	nz
+
+loc_9F51:				; CODE XREF: RAM:9F56j	RAM:9F5Bj
+		call	sub_B4E1
+		and	0Fh
+		jr	z, loc_9F51
+		cp	(iy+3Fh)
+		jr	nc, loc_9F51
+		ld	b, a
+		ld	c, 14h
+
+loc_9F60:				; CODE XREF: RAM:9F76j
+		push	bc
+		call	sub_B4E1
+		cp	(iy+40h)
+		jr	nc, loc_9F6D
+		ld	c, 31h ; '1'
+		jr	loc_9F72
+; ---------------------------------------------------------------------------
+
+loc_9F6D:				; CODE XREF: RAM:9F67j
+		and	3
+		jr	nz, loc_9F72
+		inc	c
+
+loc_9F72:				; CODE XREF: RAM:9F6Bj	RAM:9F6Fj
+		call	sub_9F09
+		pop	bc
+		djnz	loc_9F60
+		ret
+
+
+
+
+
+
+
+
+sub_9ECF:				
+		ld	hl, sub_8000
+		ld	b, 0
+
+loc_9ED4:				
+		ld	a, (hl)
+		cp	36h 
+		jr	nz, loc_9EDA
+		inc	b
+
+loc_9EDA:				
+		inc	hl
+		ld	a, h
+		cp	84h 
+		jr	nz, loc_9ED4
+
+loc_9EE0:				
+		call	sub_B4E1
+		and	3Fh 
+		cp	b
+		jr	nc, loc_9EE0
+		inc	a
+		ld	c, a
+		ld	hl, unk_7FFF
+
+loc_9EED:				
+		inc	hl
+		ld	a, (hl)
+		cp	36h 
+		jr	nz, loc_9EED
+		ld	a, b
+		sub	c
+		jr	z, loc_9EF9
+		ld	(hl), 0
+
+loc_9EF9:				
+		djnz	loc_9EED
+		ret
+
+
+
+
+
+
+
+
+
+
+sub_9CDE:				
+		ld	a, (hl)
+		and	7Fh 
+		ret	nz
+		set	4, (hl)
+		ret
+
+
+
+
+
+sub_9DA5:		
+		exx
+		ld	a, c
+		exx
+		cp	3Fh 
+		jr	nz, loc_9DB7
+		call	sub_9D96
+		ld	(loc_8493), a
+		ld	a, b
+		ld	(loc_8492), a
+		ret
+
+loc_9DB7:				
+		cp	40h 
+		ret	c
+		call	sub_9D96
+		ld	hl, (loc_8494)
+		ld	(hl), b
+		inc	hl
+		ld	(hl), a
+		inc	hl
+		exx
+		ld	a, c
+		exx
+		and	3
+		ld	b, a
+		exx
+		ld	a, c
+		exx
+		rra
+		and	1Ch
+		or	b
+		add	a, a
+		add	a, a
+		add	a, a
+		ld	(hl), a
+		inc	hl
+		call	sub_B4E1
+		and	0C0h 
+		ld	(hl), a
+		inc	hl
+		ld	(loc_8494), hl
+		inc	(iy+17h)
+		ret
+
+
+
+
+
+
+sub_9D7C:	
+		dec	l
+		ld	a, l
+		cpl
+		and	1Fh
+		ret	nz
+		ld	a, l
+		add	a, 20h 
+		ld	l, a
+		ret
+
+
+
+sub_9D68:				
+		ld	a, l
+		add	a, 20h 
+		ld	l, a
+		ret	nc
+		inc	h
+		ld	a, h
+		sub	4
+		cp	80h 
+		ret	nz
+		ld	h, a
+		ret
+
+
+
+
+
+sub_9D58:	
+		inc	l
+		ld	a, l
+		and	1Fh
+		ret	nz
+		ld	a, l
+		sub	20h 
+		ld	l, a
+		ret
+
+
+
+
+
+
+sub_9D2F:		
+		ld	a, (hl)
+		and	7Fh 
+		ret	z
+		cp	10h
+		ret	c
+		ret	nz
+		ld	a, (hl)
+		and	80h 
+		ld	(hl), a
+		scf
+		ret
+
+
+
+
+
+
+sub_9D43:				
+		ld	a, l
+		sub	20h 
+		ld	l, a
+		ret	nc
+		dec	h
+		ld	a, h
+		cp	7Fh 
+		ret	nz
+		ld	a, h
+		add	a, 4
+		ld	h, a
+		ret
+
+
+
+
+
+loc_9CE5:				
+		ld	b, 0
+		push	hl
+		call	sub_9D43
+		call	sub_9D2F
+		jr	nc, loc_9CF4
+		set	2, (hl)
+		set	0, b
+
+loc_9CF4:				
+		pop	hl
+		push	hl
+
+loc_9CF6:				
+		call	sub_9D58
+		call	sub_9D2F
+		jr	nc, loc_9D02
+		set	3, (hl)
+		set	1, b
+
+loc_9D02:				
+		pop	hl
+		push	hl
+		call	sub_9D68 
+		call	sub_9D2F
+		jr	nc, loc_9D10
+		set	2, b
+		set	0, (hl)
+
+loc_9D10:				
+		pop	hl
+		push	hl
+		call	sub_9D7C
+		call	sub_9D2F
+		jr	nc, loc_9D1E
+		set	3, b
+		set	1, (hl)
+
+loc_9D1E:				
+		pop	hl
+		ld	a, b
+		or	a
+		jr	nz, loc_9D25
+		ld	a, 10h
+
+loc_9D25:				
+		ld	(hl), a
+		exx
+		ld	a, b
+		cp	0C0h 
+		exx
+		ret	nz
+		set	7, (hl)
+		ret
+
+
+
+
+
+
+
+
+sub_9C70:				
+		exx
+		ld	a, b
+		exx
+		cp	0C0h 
+		jp	nc, loc_9CE5
+		exx
+		ld	c, 11h
+		exx
+		cp	80h 
+		jr	z, sub_9C8B
+		exx
+		inc	c
+		exx
+		cp	40h 
+		jr	z, sub_9C8B
+		exx
+		ld	c, 36h 
+		exx
+
+sub_9C8B:									
+		push	bc
+		push	hl
+		call	sub_9DA5  
+		pop	hl
+		pop	bc
+
+
+sub_9C92:				
+		call	sub_9BEA
+		push	af
+		exx
+		ld	a, c
+		exx
+		cp	3Fh 
+		jr	c, loc_9C9E
+		sub	a
+
+loc_9C9E:			
+		ld	(hl), a
+		pop	af
+		ret	nc
+		push	hl
+		call	sub_9D43
+		call	sub_9BEA
+		jr	nc, loc_9CAF
+		res	2, (hl)
+		call	sub_9CDE 
+
+loc_9CAF:				
+		pop	hl
+		push	hl
+		call	sub_9D58
+		call	sub_9BEA
+		jr	nc, loc_9CBE
+		res	3, (hl)
+		call	sub_9CDE
+
+loc_9CBE:				
+		pop	hl
+		push	hl
+		call	sub_9D68
+		call	sub_9BEA
+		jr	nc, loc_9CCD
+		res	0, (hl)
+		call	sub_9CDE
+
+loc_9CCD:				
+		pop	hl
+		push	hl
+		call	sub_9D7C
+		call	sub_9BEA
+		jr	nc, loc_9CDC
+		res	1, (hl)
+		call	sub_9CDE
+
+loc_9CDC:				
+		pop	hl
+		ret
+
+
+
+
+
+
+sub_9D87:				
+		ex	de, hl
+		ld	a, (hl)
+		inc	hl
+		xor	(hl)
+		dec	hl
+		ex	de, hl
+		and	0E0h 
+		ret
+
+
+
+
+
+sub_9BF1:				
+		ld	a, c
+		or	a
+		ret	z
+
+loc_9BF4:				
+		ld	a, (de)
+		ld	b, a
+		ld	a, c
+		dec	a
+		jr	z, loc_9C39
+		call	sub_9D87
+		jr	nz, loc_9C39
+		ld	a, 3
+		cp	c
+		jr	nz, loc_9C0B
+		inc	de
+		call	sub_9D87
+		dec	de
+		jr	z, loc_9C39
+
+loc_9C0B:				
+		inc	de
+		call	sub_9D87
+		jr	nz, loc_9C1A
+		inc	de
+		call	sub_9D87
+		dec	de
+		dec	de
+		jr	nz, loc_9C39
+		inc	de
+
+loc_9C1A:				
+		ld	a, (de)
+		dec	c
+		and	1Fh
+		ld	l, a
+		ld	h, 4
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		ld	a, b
+
+loc_9C27:				
+		and	1Fh
+		add	a, l
+		ld	l, a
+		ld	a, b
+		exx
+		and	0E0h 
+		ld	b, a
+		exx
+		call	sub_9C70  
+
+loc_9C34:			
+		inc	de
+		dec	c
+		jr	nz, loc_9BF4
+		ret
+
+
+
+
+
+loc_9C39:				
+		push	de
+		ld	a, b
+		exx
+		ld	hl, loc_43D2
+		rra
+		rra
+		rra
+		rra
+		and	0Eh
+		ld	e, a
+		ld	d, 0
+		add	hl, de
+		ld	a, b
+		cp	0C0h 
+		jr	nc, loc_9C5A
+		cp	20h 
+		jr	z, loc_9C5A
+		bit	2, e
+		ld	b, 80h 
+		jr	nz, loc_9C5A
+		ld	b, 40h 
+
+loc_9C5A:				
+		ld	e, (hl)
+		inc	hl
+		ld	d, (hl)
+		push	de
+		exx
+		pop	de
+		ld	a, b
+		and	1Fh
+		inc	a
+
+loc_9C64:			
+		ex	af, af'
+		add	hl, de
+		call	sub_9C70
+		ex	af, af'
+		dec	a
+		jr	nz, loc_9C64
+		pop	de
+		jr	loc_9C34
+
+
+
+
+
+
+sub_9AF6:				
+		bit	0, (ix+1)
+		jr	z, loc_9B00
+		set	5, (iy-1)
+
+loc_9B00:				
+		bit	1, (ix+1)
+		jr	z, loc_9B0A
+		set	4, (iy-1)
+
+loc_9B0A:				
+		call	sub_9DE4			;map decript? I don't really know! Self modifying code!!!!!!!!! WARNING!!!
+		bit	7, (ix+1)
+		jr	nz, loc_9B20
+		ld	a, 97h 
+		ld	(byte_B502), a
+		ld	hl, loc_423E
+		ld	(word_B50D), hl
+		jr	loc_9B29
+; ---------------------------------------------------------------------------
+
+loc_9B20:				
+		sub	a
+		ld	(byte_B502), a
+		ld	l, a
+		ld	h, a
+		ld	(word_B50D), hl
+
+loc_9B29:				
+		bit	6, (ix+1)
+		jr	nz, loc_9B3C
+		ld	a, 97h 
+		ld	(byte_B528), a
+		ld	hl, loc_5C3E
+		ld	(word_B533), hl
+		jr	loc_9B45
+; ---------------------------------------------------------------------------
+
+loc_9B3C:				
+		sub	a
+		ld	(byte_B528), a
+		ld	l, a
+		ld	h, a
+		ld	(word_B533), hl
+
+loc_9B45:				
+		ld	hl, sub_8000
+		ld	de, loc_8001
+		ld	bc, 3FFh
+		ld	(hl), 0
+		ldir
+		ld	hl, loc_5C00
+		ld	(loc_8494), hl
+		ld	(iy+17h), 0
+		ld	hl, loc_5B20
+		ld	(loc_84A9), hl
+		ld	(iy+29h), 0
+		ld	c, (ix+3)
+		push	ix
+		pop	de
+		inc	de
+		inc	de
+		inc	de
+		inc	de
+		call	sub_9BF1  
+		push	de
+		ld	a, (ix+1)
+		ld	de, loc_43E2
+		ld	c, 3
+		rla
+		jr	c, loc_9B80
+		inc	c
+
+loc_9B80:				
+		call	sub_9BF1
+		pop	de
+		ld	a, (ix+2)
+		push	af
+		ld	hl, sub_8000
+		ld	a, (ix+3)
+		add	a, 4
+		ld	c, a
+		ld	a, (ix+0)
+		sub	c
+		ld	c, a
+		jr	nc, loc_9B9C
+		res	7, (ix+2)
+
+loc_9B9C:		
+		ld	a, (de)
+		cp	80h ;
+		jr	c, loc_9BD3
+		and	7Fh 
+		inc	a
+		ld	b, a
+
+loc_9BA5:				
+		inc	hl
+		djnz	loc_9BA5
+
+loc_9BA8:				
+		inc	de
+		dec	c
+		jr	nz, loc_9B9C 
+		bit	7, (ix+2)
+		res	7, (ix+2)
+		jr	nz, loc_9B9C
+		pop	af
+		ld	(ix+2),	a
+		bit	2, (ix+1)
+		call	nz, sub_9ECF   
+		call	sub_9F27 				
+		call	sub_9E7E
+		ld	a, (byte_8403)
+		cp	8
+		ret	c
+		call	sub_9FB2
+		jp	loc_A015
+
+
+loc_9BD3:				
+		cp	13h
+		jr	c, loc_9BE0
+		exx
+		ld	c, a
+		exx
+		call	sub_9C8B
+		inc	hl
+		jr	loc_9BA8
+; ---------------------------------------------------------------------------
+
+loc_9BE0:				
+		inc	a
+		ld	b, a
+
+loc_9BE2:				
+		call	sub_9C8B
+		inc	hl
+		djnz	loc_9BE2
+		jr	loc_9BA8
+; End of function sub_9AF6
+
+
+
+sub_9BEA:				
+		ld	a, (hl)
+		and	7Fh 
+		ret	z
+		cp	11h
+		ret
+
+
+
+
+
+
+	
+	;TODO: load data block
+	;a - block id
+sub_95AF:
+		push	hl
+		push	de
+		push	bc	;need it?
+		
+		
+		ld		hl,data_block0 ;hl set
+		push	ix
+		pop		de	;de set
+		ld		ix,data_block0 
+		
+		ld		c,[ix+1]
+		ld		b,[ix+2]  ;bc set
+		ldir
+		
+		;Don't copy two last bytes. ... checksum!!
+		
+		pop		bc
+		pop		de
+		pop		hl ;need it?
+
+		ret
+	
+	
+	
+	
+	
+; Original 	tape loading routine
+sub_956C:				
+		;in	a, (0A8h)
+		;and	0FCh 
+		;out	(0A8h),	a
+
+loc_9572:				
+		ld	ix, loc_4800
+		ld	a, (iy+4Eh)  ;loads block id????
+		call	sub_95AF ;loads data block on loc_4800
+		ld	iy, loc_847F 
+		;jr	nz, loc_9572 ;not needed
+		
+		;ld	a, (byte_FFFC)
+		;out	(0A8h),	a
+		;sub	a
+		;call	sub_B4A6 ;color stuff
+		jp	loc_4800	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+sub_958E:				
+		ld	de, loc_28E8
+		ld	bc, 18h
+		call	sub_95AC
+		ld	de, loc_2A88
+		ld	c, 8
+		call	sub_95AC
+		ld	de, sub_20E8
+		ld	c, 18h
+		call	sub_95AC
+		ld	de, loc_2288
+		ld	c, 8
+sub_95AC:
+		ldir
+		ret
+	
+	
+
+
+
+
+
+
+sub_94E7:				
+		res	6, (iy-1)
+		res	3, (iy-2)
+		ld	a, (byte_8403)
+		cp	8
+		jr	nc, loc_9514
+		ld	hl, loc_600
+		call	sub_958E
+		bit	7, (iy+4Dh)
+		jr	nz, loc_950B
+		ld	(iy+4Eh), 80h 
+		call	sub_956C			;original MSX load tape routine.... Loads data at ix=#4800
+		ld	a, 1
+
+loc_950B:				
+		ld	e, 80h
+		ld	b, a
+
+loc_950E:				; CODE XREF: sub_94E7+29j
+		rlc	e
+		djnz	loc_950E
+		jr	loc_9555
+; ---------------------------------------------------------------------------
+/*
+loc_9514:				; CODE XREF: sub_94E7+Dj
+		ld	hl, 640h
+		call	sub_958E
+		dec	(iy+3Bh)
+		jr	nz, loc_9530
+		call	sub_B4E1
+		and	3
+		add	a, 4
+		ld	(loc_84BA), a
+		set	6, (iy-1)
+		call	sub_94D0
+
+loc_9530:				; CODE XREF: sub_94E7+36j
+		call	sub_B4E1
+		ld	(loc_84C7), a
+		ld	a, (loc_84CC)
+		and	7Fh ; ''
+		jr	z, sub_956C
+		bit	6, (iy-1)
+		jr	nz, loc_954F
+		ld	e, 1
+		bit	0, a
+		jr	nz, loc_9551
+		ld	e, 2
+		bit	1, a
+		jr	nz, loc_9551
+
+loc_954F:				; CODE XREF: sub_94E7+5Aj
+		ld	e, 4
+
+loc_9551:				; CODE XREF: sub_94E7+60j sub_94E7+66j
+		xor	e
+		ld	(loc_84CC), a
+*/
+loc_9555:				
+		ld	ix, unk_C800		;Be careful!!! this address must be patched on data_block(0 at least ... look for 11 00 c8 ... must be 11 unk_C800 )
+
+loc_9559:				
+		rr	e
+		ret	c
+		ld	c, (ix+0)
+		ld	b, 0
+		bit	7, (ix+2)
+		jr	z, loc_9568
+		inc	b
+
+loc_9568:				; CODE XREF: sub_94E7+7Ej
+		add	ix, bc
+		jr	loc_9559
+
+
+
+
+
+
+
+sub_B2CA:
+		sub	a
+		ld	(loc_84B8), a
+		ld	(loc_847E), a
+		ld	(loc_847D), a
+		ld	(loc_84C0), a
+		call	sub_94E7
+		call	sub_9AF6
+		ld	c, 2
+		ld	b, 26h ; '&'
+		call	sub_B342
+		ld	(iy+21h), b
+		ld	c, 0Ch
+		ld	b, 5
+		call	sub_B342
+		ld	(iy+3Fh), b
+		ld	c, 2
+		ld	b, 19h
+		call	sub_B342
+		ld	(iy+40h), b
+		ld	c, 1
+		ld	b, 0B4h	; '´'
+		call	sub_B342
+		ld	(iy+3Eh), b
+		ld	bc, (loc_8492)
+		ld	ix, loc_8420
+		call	sub_9A2D
+		ld	ix, loc_8440
+		call	sub_9A2D
+		call	sub_A2D9    
+		ld	hl, 0
+		ld	(loc_8420), hl
+		ld	(loc_8440), hl
+
+loc_B323:				
+		ld	hl, (loc_848B)
+		push	hl
+		call	loc_B4F8   
+		pop	hl
+		ld	de, (loc_848B)
+		and	a
+		sbc	hl, de
+		jr	nz, loc_B323
+		ld	ix, loc_8420
+		call	sub_99C1
+		ld	ix, loc_8440
+		jp	sub_99C1
 
 
 
@@ -1407,7 +2903,7 @@ loc_B5A4:
 		ld	hl, loc_D330	; BE CAREFUL WITH THIS ADDRESS ... see previous	comments
 		ld	b, 51h
 
-loc_B5CB:				; CODE XREF: sub_B590+3Dj
+loc_B5CB:				
 		outi
 		jp	nz, loc_B5CB
 		ld	a, (byte_F3E0)
@@ -2179,13 +3675,17 @@ unk_C300:
 		incbin "block_c300_c8ff.bin"
 default_score_table:
 		incbin "block_8cc2_8db2_default_score_table.bin"
-	
+data_block0:
+		incbin "data_block0.bin"
 	
 	
 	
 ;SELF MODIFYING CODE!!!!!! ... meant to be loaded on RAM	
 	
-	
+begin_self_modifying_code:	
+
+
+;called plenty of times!!!
 sub_B4E1:				
 		push	hl
 		push	de
@@ -2281,6 +3781,120 @@ loc_9A41:
 		ld	(byte_B1E5), a
 		ret
 
+
+
+
+
+
+
+sub_9DE4:				
+		ld	a, (ix+2)
+		rra
+		rra
+		rra
+		and	7
+		cp	3
+		jr	c, loc_9DF2
+		sub	3
+
+loc_9DF2:				
+		ld	de, 0
+		or	a
+		jr	z, loc_9DFF
+		ld	e, 60h 
+		dec	a
+		jr	z, loc_9DFF
+		ld	e, 0C0h	
+
+loc_9DFF:				
+		ld	hl, loc_EE0			;table base
+		add	hl, de
+		push	de
+		ld	de, loc_2808
+		ld	bc, 60h	
+		ldir
+		ld	a, (ix+2)
+		and	38h ; '8'
+		rrca
+		rrca
+		rrca
+		ld	e, a
+		ld	d, 0
+		ld	hl, unk_9E76
+		add	hl, de
+		ld	a, (hl)
+		and	0F0h 
+		ld	(byte_9E6C+1), a
+		rrca
+		rrca
+		rrca
+		rrca
+		ld	(byte_9E5B+1), a
+		ld	a, (hl)
+		and	0Fh
+		ld	(byte_9E57+1), a
+		rrca
+		rrca
+		rrca
+		rrca
+		ld	(byte_9E68+1), a
+		ld	c, (hl)
+		pop	de
+
+loc_9E37:				
+		ld	hl, loc_680
+
+
+		add	hl, de
+		ld	de, loc_2008
+		ld	b, 60h ; '`'
+		call	loc_9E4B  
+		ld	hl, loc_7A0
+		ld	de, sub_2200
+		ld	b, 58h ; 'X'
+
+loc_9E4B:
+		ld	c, 0
+		ld	a, (hl)
+		and	0Fh
+		jr	z, loc_9E5E
+		cp	7
+		ld	a, c
+		jr	z, unk_9E5B
+loc_9E57: 
+        or      0
+        jr      loc_9E5D
+loc_9E5B:                               
+		or      0
+loc_9E5D:               
+        ld      c, a
+
+loc_9E5E:                              
+        ld      a, (hl)
+        and     0F0h ; '­'
+        jr      z, loc_9E6F
+        cp      70h ; 'p'
+        ld      a, c
+        jr      z, loc_9E6C
+        or      0              
+        jr      loc_9E6E
+loc_9E6C:                               
+        or      0
+loc_9E6E:                               
+		ld      c, a
+loc_9E6F:              
+		ld	a, c
+		ld	(de), a
+		inc	hl
+		inc	de
+		djnz	loc_9E4B
+		ret
+
+
+
+
+
+end_self_modifying_code:	
 	
 	
 	
@@ -2295,5 +3909,4 @@ loc_9A41:
 	
 	
 	
-	
-	ds	#8000 - $			;megarom pag 0	
+	ds	#c000 - $			;megarom pag 0	

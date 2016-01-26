@@ -36291,59 +36291,60 @@ loc_8F43:				; CODE XREF: sub_8F1E+11j sub_8F1E+16j
 
 ; ---------------------------------------------------------------------------
 
-loc_8F81:				; CODE XREF: sub_E0F4-2E65p
-		bit	4, (iy-2)
-		jr	z, loc_8F91
-		ld	de, 200h
-		ld	ix, 450Bh
-		call	sub_8EA0
+loc_8F81:                               ; CODE XREF: sub_E0F4-2E65p
+                bit     4, (iy-2)
+                jr      z, loc_8F91
+                ld      de, 200h        ; VRAM
+                ld      ix, loc_450B
+                call    sub_8EA0
 
-loc_8F91:				; CODE XREF: RAM:8F85j
-		ld	a, (loc_847E)
-		and	30h ; '0'
-		jr	z, loc_8FB6
-		ld	ix, 451Ch
-		ld	de, 1100h
-		call	sub_8EA0
-		ld	de, 1000h
-		ld	ix, 452Bh
-		bit	4, (iy-1)
-		jr	nz, loc_8FB3
-		ld	ix, 453Ah
+loc_8F91:                               ; CODE XREF: RAM:8F85j
+                ld      a, (loc_847E)
+                and     30h
+                jr      z, loc_8FB6
+                ld      ix, loc_451C
+                ld      de, 1100h       ; VRAM
+                call    sub_8EA0
+                ld      de, 1000h       ; VRAM
+                ld      ix,  loc_4529+2
+                bit     4, (iy-1)
+                jr      nz, loc_8FB3
+                ld      ix, loc_453A
 
-loc_8FB3:				; CODE XREF: RAM:8FADj
-		call	sub_8EA0
+loc_8FB3:                               ; CODE XREF: RAM:8FADj
+                call    sub_8EA0
 
-loc_8FB6:				; CODE XREF: RAM:8F96j
-		bit	6, (iy-1)
-		jr	nz, unk_9001
-		ld	de, 830h
-		ld	ix, 8FF9h
-		ld	c, 8
+loc_8FB6:                               ; CODE XREF: RAM:8F96j
+                bit     6, (iy-1)
+                jr      nz, unk_9001
+                ld      de, 830h        ; probably VRAM
+                ld      ix, unk_8FF9
+                ld      c, 8
 
-loc_8FC5:				; CODE XREF: RAM:8FD6j
-		ld	a, (ix+0)
-		or	a
-		push	ix
-		call	nz, sub_8EEE
-		call	z, sub_8EF5
-		pop	ix
-		inc	ix
-		dec	c
-		jr	nz, loc_8FC5
-		ld	a, (byte_8403)
-		call	sub_8ECE
-		set	5, (iy-2)
-		call	sub_88FE
-		set	2, (iy-2)
-		call	sub_A257
+loc_8FC5:                               ; CODE XREF: RAM:8FD6j
+                ld      a, (ix+0)
+                or      a
+                push    ix
+                call    nz, sub_8EEE
+                call    z, sub_8EF5
+                pop     ix
+                inc     ix
+                dec     c
+                jr      nz, loc_8FC5
+                ld      a, (byte_8403)
+                call    sub_8ECE
+                set     5, (iy-2)
+                call    sub_88FE
+                set     2, (iy-2)
+                call    sub_A257
 
-loc_8FEC:				; CODE XREF: RAM:6884j
-		res	5, (iy-2)
-		ld	a, 0Ah
-		ld	(byte_8B41), a
-		ld	(byte_8B42), a
-		ret
+loc_8FEC:                               ; CODE XREF: RAM:6884j
+                res     5, (iy-2)
+                ld      a, 0Ah
+                ld      (byte_8B41), a
+                ld      (byte_8B42), a
+                ret
+
 ; ---------------------------------------------------------------------------
 		db  0Ah
 		db  0Bh
@@ -37340,10 +37341,10 @@ sub_956C:				; CODE XREF: sub_94E7+1Fp sub_94E7+54j
 		out	(0A8h),	a
 
 loc_9572:				; CODE XREF: sub_956C+14j
-		ld	ix, 4800h
+		ld	ix, loc_4800
 		ld	a, (iy+4Eh)
 		call	sub_95AF
-		ld	iy, 847Fh
+		ld	iy, loc_847F
 		jr	nz, loc_9572
 		ld	a, (byte_FFFC)
 		out	(0A8h),	a
@@ -37357,16 +37358,16 @@ loc_9572:				; CODE XREF: sub_956C+14j
 
 
 sub_958E:				; CODE XREF: sub_94E7+12p sub_94E7+30p
-		ld	de, 28E8h
+		ld	de, loc_28E8
 		ld	bc, 18h
 		call	sub_95AC
-		ld	de, 2A88h
+		ld	de, loc_2A88
 		ld	c, 8
 		call	sub_95AC
-		ld	de, 20E8h
+		ld	de, sub_20E8
 		ld	c, 18h
 		call	sub_95AC
-		ld	de, 2288h
+		ld	de, loc_2288
 		ld	c, 8
 ; End of function sub_958E
 
@@ -37380,9 +37381,8 @@ sub_95AC:				; CODE XREF: sub_958E+6p sub_958E+Ep ...
 ; End of function sub_95AC
 
 
-; =============== S U B	R O U T	I N E =======================================
 
-
+;LOAD TAPE DATA BLOCK
 sub_95AF:				; CODE XREF: sub_956C+Dp
 		ex	af, af'
 		ld	a, 0Eh
@@ -39030,20 +39030,20 @@ loc_9DFF:				; CODE XREF: sub_9DE4+12j sub_9DE4+17j
 		add	hl, de
 		ld	a, (hl)
 		and	0F0h ; 'ð'
-		ld	(byte_9E6D), a
+		ld	(byte_9E6C+1), a
 		rrca
 		rrca
 		rrca
 		rrca
-		ld	(byte_9E5C), a
+		ld	(byte_9E5B+1), a
 		ld	a, (hl)
 		and	0Fh
-		ld	(byte_9E58), a
+		ld	(byte_9E57+1), a
 		rrca
 		rrca
 		rrca
 		rrca
-		ld	(byte_9E69), a
+		ld	(byte_9E68+1), a
 		ld	c, (hl)
 		pop	de
 
@@ -39067,34 +39067,28 @@ loc_9E4B:				; CODE XREF: RAM:9E40p	RAM:9E73j
 		cp	7
 		ld	a, c
 		jr	z, unk_9E5B
-; ---------------------------------------------------------------------------
-		db 0F6h ; ö
-byte_9E58:	db 0			; DATA XREF: sub_9DE4+47w
-		db  18h
-		db    2
-unk_9E5B:	db 0F6h ; ö		; CODE XREF: RAM:9E55j
-byte_9E5C:	db 0			; DATA XREF: sub_9DE4+41w
-		db  4Fh ; O
-; ---------------------------------------------------------------------------
+loc_9E57: 
+        or      0
+        jr      loc_9E5D
+loc_9E5B:                               ; DATA XREF: sub_9DE4+47w
+		or      0
+loc_9E5D:               
+        ld      c, a
 
-loc_9E5E:				; CODE XREF: RAM:9E50j
-		ld	a, (hl)
-		and	0F0h ; 'ð'
-		jr	z, loc_9E6F
-		cp	70h ; 'p'
-		ld	a, c
-		jr	z, unk_9E6C
-; ---------------------------------------------------------------------------
-		db 0F6h ; ö
-byte_9E69:	db 0			; DATA XREF: sub_9DE4+4Ew
-		db  18h
-		db    2
-unk_9E6C:	db 0F6h ; ö		; CODE XREF: RAM:9E66j
-byte_9E6D:	db 0			; DATA XREF: sub_9DE4+3Aw
-		db  4Fh ; O
-; ---------------------------------------------------------------------------
-
-loc_9E6F:				; CODE XREF: RAM:9E61j
+loc_9E5E:                               ; CODE XREF: RAM:9E50j
+        ld      a, (hl)
+        and     0F0h ; '­'
+        jr      z, loc_9E6F
+        cp      70h ; 'p'
+        ld      a, c
+        jr      z, loc_9E6C
+        or      0               ; DATA XREF: sub_9DE4+4Ew
+        jr      loc_9E6E
+loc_9E6C:                               ; CODE XREF: RAM:9E66j
+        or      0
+loc_9E6E:                               ; CODE XREF: RAM:9E6Aj
+		ld      c, a
+loc_9E6F:              
 		ld	a, c
 		ld	(de), a
 		inc	hl
@@ -39114,17 +39108,17 @@ loc_9E6F:				; CODE XREF: RAM:9E61j
 ; =============== S U B	R O U T	I N E =======================================
 
 
-sub_9E7E:				; CODE XREF: sub_9AF6+CEp
-		ld	hl, 5B60h
-		ld	de, 5B61h
+sub_9E7E:				
+		ld	hl, loc_5B60
+		ld	de, loc_5B61
 		ld	bc, 2Fh	; '/'
 		ld	(hl), 0
 
-loc_9E89:				; CODE XREF: sub_706C+1352p
+loc_9E89:				
 		ldir
 ; End of function sub_9E7E
 
-		ld	hl, 5C00h
+		ld	hl, loc_5C00
 		push	hl
 		pop	ix
 		ld	a, (iy+17h)
@@ -39132,7 +39126,7 @@ loc_9E89:				; CODE XREF: sub_706C+1352p
 		ret	z
 		ld	b, a
 
-loc_9E97:				; CODE XREF: RAM:9ECCj
+loc_9E97:				
 		ld	a, (ix+2)
 		and	0E0h ; 'à'
 		cp	0A0h ; ' '
@@ -39158,7 +39152,7 @@ loc_9E97:				; CODE XREF: RAM:9ECCj
 		ld	(hl), a
 		inc	l
 
-loc_9EC4:				; CODE XREF: RAM:9E9Ej
+loc_9EC4:				
 		inc	ix
 		inc	ix
 		inc	ix
@@ -43372,74 +43366,77 @@ loc_B4E3:				; DATA XREF: sub_B4E1+Ew
 
 ; ---------------------------------------------------------------------------
 
-loc_B4F8:				; CODE XREF: sub_8504+6p sub_B2CA+5Dp
-		ld	hl, 848Bh
-		ld	a, (loc_848D)
-		sub	22h ; '"'
-		jr	nc, loc_B505
+loc_B4F8:                               ; CODE XREF: sub_8504+6p
+                                        ; sub_B2CA+5Dp
+                ld      hl, loc_848B
+                ld      a, (loc_848D)
+                sub     22h
+                jr      nc, loc_B505
+
+loc_B502:                               ; DATA XREF: sub_9AF6+1Fw
+                                        ; sub_9AF6+2Bw
+                sub     a
+                and     7Fh ; ''
+
+loc_B505:                               ; CODE XREF: RAM:B500j
+                add     a, 2
+                and     7Fh
+                cp      42h
+                jr      c, loc_B50F
 ; ---------------------------------------------------------------------------
-byte_B502:	db 97h			; DATA XREF: sub_9AF6+1Fw sub_9AF6+2Bw
-		db 0E6h ; æ
-		db  7Fh ; 
+word_B50D:      .dw 423Eh               ; DATA XREF: sub_9AF6+25w
+                                        ; sub_9AF6+30w
 ; ---------------------------------------------------------------------------
 
-loc_B505:				; CODE XREF: RAM:B500j
-		add	a, 2
-		and	7Fh ; ''
-		cp	42h ; 'B'
-		jr	c, loc_B50F
-; ---------------------------------------------------------------------------
-word_B50D:	dw 423Eh		; DATA XREF: sub_9AF6+25w sub_9AF6+30w
-; ---------------------------------------------------------------------------
+loc_B50F:                               ; CODE XREF: RAM:B50Bj
+                sub     (hl)
+                jr      z, loc_B520
+                and     7Fh
+                cp      40h
+                ld      a, (hl)
+                jr      c, loc_B51B
+                sub     4
 
-loc_B50F:				; CODE XREF: RAM:B50Bj
-		sub	(hl)
-		jr	z, loc_B520
-		and	7Fh ; ''
-		cp	40h ; '@'
-		ld	a, (hl)
-		jr	c, loc_B51B
-		sub	4
+loc_B51B:                               ; CODE XREF: RAM:B517j
+                add     a, 2
+                and     7Fh
+                ld      (hl), a
 
-loc_B51B:				; CODE XREF: RAM:B517j
-		add	a, 2
-		and	7Fh ; ''
-		ld	(hl), a
+loc_B520:                               ; CODE XREF: RAM:B510j
+                inc     hl
+                ld      a, (loc_848E)
+                sub     14h
+                jr      nc, loc_B52B
 
-loc_B520:				; CODE XREF: RAM:B510j
-		inc	hl
-		ld	a, (loc_848E)
-		sub	14h
-		jr	nc, loc_B52B
-; ---------------------------------------------------------------------------
-byte_B528:	db 97h			; DATA XREF: sub_9AF6+3Bw sub_9AF6+47w
-		db 0E6h ; æ
-		db  7Fh ; 
-; ---------------------------------------------------------------------------
+loc_B528:                               ; DATA XREF: sub_9AF6+3Bw
+                                        ; sub_9AF6+47w
+                sub     a
+                and     7Fh ; ''
 
-loc_B52B:				; CODE XREF: RAM:B526j
-		add	a, 2
-		and	7Fh ; ''
-		cp	5Ah ; 'Z'
-		jr	c, loc_B535
+loc_B52B:                               ; CODE XREF: RAM:B526j
+                add     a, 2
+                and     7Fh
+                cp      5Ah
+                jr      c, loc_B535
 ; ---------------------------------------------------------------------------
-word_B533:	dw 5A3Eh		; DATA XREF: sub_9AF6+41w sub_9AF6+4Cw
+word_B533:      .dw 5A3Eh               ; DATA XREF: sub_9AF6+41w
+                                        ; sub_9AF6+4Cw
 ; ---------------------------------------------------------------------------
 
-loc_B535:				; CODE XREF: RAM:B531j
-		sub	(hl)
-		ret	z
-		and	7Fh ; ''
-		cp	40h ; '@'
-		ld	a, (hl)
-		jr	c, loc_B540
-		sub	4
+loc_B535:                               ; CODE XREF: RAM:B531j
+                sub     (hl)
+                ret     z
+                and     7Fh
+                cp      40h
+                ld      a, (hl)
+                jr      c, loc_B540
+                sub     4
 
-loc_B540:				; CODE XREF: RAM:B53Cj
-		add	a, 2
-		and	7Fh ; ''
-		ld	(hl), a
-		ret
+loc_B540:                               ; CODE XREF: RAM:B53Cj
+                add     a, 2
+                and     7Fh
+                ld      (hl), a
+                ret
 
 ; =============== S U B	R O U T	I N E =======================================
 
