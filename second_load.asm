@@ -34553,17 +34553,17 @@ loc_8673:				; CODE XREF: sub_8504+9p
 		jp	nz, loc_8692
 		ld	h, a
 
-loc_8692:				; CODE XREF: RAM:868Ej
+loc_8692:				
 		ld	(loc_84D5+2), hl
-		ld	de, 0D023h
+		ld	de, loc_D022+1
 		ld	c, 0Ah
 		ld	a, (loc_848C)
 		and	2
 		jr	z, loc_86A5
-		ld	de, 0D045h
+		ld	de, loc_D045
 		inc	c
 
-loc_86A5:				; CODE XREF: RAM:869Fj
+loc_86A5:				
 		ld	a, (loc_848B)
 		and	2
 		ld	a, 10h
@@ -34571,99 +34571,76 @@ loc_86A5:				; CODE XREF: RAM:869Fj
 		inc	de
 		ld	a, 11h
 
-loc_86B1:				; CODE XREF: RAM:86ACj
-		ld	(byte_86BD), a
+loc_86B1:				
+		ld	(byte_86BD), a									;self modifying code !!!!!!!!!!!!!!!!!!!!!! WARNING!!!
 		ld	(loc_84D3), de
-		ld	ix, 0D023h
-; ---------------------------------------------------------------------------
-		db    6
-byte_86BD:	db 10h			; DATA XREF: RAM:loc_86B1w
-		db 0DDh ; Ý
-		db  22h ; "
-		db    9
-		db  87h ; ‡
-		db  7Dh ; }
-		db    8
-		db  7Eh ; ~
-		db 0B7h ; ·
-		db  28h ; (
-		db  20h
-		db 0FEh ; þ
-		db  30h ; 0
-		db 0CCh ; Ì
-		db  59h ; Y
-		db 0B0h ; °
-		db 0D9h ; Ù
-		db  3Dh ; =
-		db  87h ; ‡
-		db  6Fh ; o
-		db  26h ; &
-		db  20h
-		db  29h ; )
-		db  7Eh ; ~
-		db  2Ch ; ,
-		db 0DDh ; Ý
-		db  77h ; w
-		db    0
-		db  7Eh ; ~
-		db  2Ch ; ,
-		db 0DDh ; Ý
-		db  77h ; w
-		db    1
-		db  7Eh ; ~
-		db  2Ch ; ,
-		db 0DDh ; Ý
-		db  77h ; w
-		db  22h ; "
-		db  7Eh ; ~
-		db 0DDh ; Ý
-		db  77h ; w
-		db  23h ; #
-		db 0D9h ; Ù
-		db  2Ch ; ,
-		db  7Dh ; }
-		db 0E6h ; æ
-		db  1Fh
-		db  20h
-		db    4
-		db  7Dh ; }
-		db 0D6h ; Ö
-		db  20h
-		db  6Fh ; o
-		db 0DDh ; Ý
-		db  23h ; #
-		db 0DDh ; Ý
-		db  23h ; #
-		db  10h
-		db 0CCh ; Ì
-		db    8
-		db 0C6h ; Æ
-		db  20h
-		db  6Fh ; o
-		db  30h ; 0
-		db    9
-		db  24h ; $
-		db  7Ch ; |
-		db 0D6h ; Ö
-		db    4
-		db 0FEh ; þ
-		db  80h ; €
-		db  20h
-		db    1
-		db  67h ; g
-		db 0DDh ; Ý
-		db  21h ; !
-		db    0
-		db    0
-		db  11h
-		db  44h ; D
-		db    0
-		db 0DDh ; Ý
-		db  19h
-		db  0Dh
-		db  20h
-		db 0A9h ; ©
-		db 0C9h ; É
+		ld	ix,loc_D022+1
+
+loc_86BC:                               ; CODE XREF: RAM:8711j
+                                        ; DATA XREF: RAM:loc_86B1w
+                ld      b, 10h
+                ld      (loc_8707+2), ix ; self modifying code!!!!!!!!!!!!!!!!!!!!!!
+                ld      a, l
+                ex      af, af'
+
+loc_86C4:                               
+                ld      a, (hl)
+                or      a
+                jr      z, loc_86E8
+                cp      30h
+                call    z, sub_B059
+                exx
+                dec     a
+                add     a, a
+                ld      l, a
+                ld      h, 20h
+                add     hl, hl
+                ld      a, (hl)
+                inc     l
+                ld      (ix+0), a
+                ld      a, (hl)
+                inc     l
+                ld      (ix+1), a
+                ld      a, (hl)
+                inc     l
+                ld      (ix+22h), a
+                ld      a, (hl)
+                ld      (ix+23h), a
+                exx
+
+loc_86E8:                               ; CODE XREF: RAM:86C6j
+                inc     l
+                ld      a, l
+                and     1Fh
+                jr      nz, loc_86F2
+                ld      a, l
+                sub     20h
+                ld      l, a
+
+loc_86F2:                               ; CODE XREF: RAM:86ECj
+                inc     ix
+                inc     ix
+                djnz    loc_86C4
+                ex      af, af'
+                add     a, 20h
+                ld      l, a
+                jr      nc, loc_8707
+                inc     h
+                ld      a, h
+                sub     4
+                cp      80h
+                jr      nz, loc_8707
+                ld      h, a
+
+loc_8707:                               ; CODE XREF: RAM:86FCj
+                                        ; RAM:8704j
+                                        ; DATA XREF: ...
+                ld      ix, 0           ; self modifying code!!!!!!!!!!!!!!!!!!!!!!!
+                ld      de, 44h ; 'D'
+                add     ix, de
+                dec     c
+                jr      nz, loc_86BC
+                ret
 
 ; =============== S U B	R O U T	I N E =======================================
 
