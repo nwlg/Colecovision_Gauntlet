@@ -22,43 +22,128 @@ mem_start		equ		#120 - 16 -1	;because loc_8420 has to finish as #20
 ;		ld	bc, 600h
 ;		ldir
 ;it's probably static data
+
+
+
+loc_433C		equ		unk_C300 + #33C
 loc_4372		equ		unk_C300 + #372; static data?	well.. probably!
 loc_43E6		equ		unk_C300 + #3E6; static data?	well.. probably!
+loc_43A2		equ		unk_C300 + #3A2
+loc_43A3		equ		unk_C300 + #3A3
+loc_43BA		equ		unk_C300 + #3BA
+loc_43D2		equ		unk_C300 + #3D2
+loc_43E2		equ		unk_C300 + #3E2
+loc_4422		equ		unk_C300 + #422
 loc_444F		equ		unk_C300 + #44F
 loc_4456		equ		unk_C300 + #456
 loc_4461		equ		unk_C300 + #461
 loc_4469		equ		unk_C300 + #469; static data?	well.. probably!
+loc_446D		equ		unk_C300 + #46D
+loc_4474		equ		unk_C300 + #474
+loc_4481		equ		unk_C300 + #481
+loc_448D		equ		unk_C300 + #48D
+loc_4499		equ		unk_C300 + #499
+loc_44A4		equ		unk_C300 + #4A4
+loc_44B1		equ		unk_C300 + #4b1
+loc_44C0		equ		unk_C300 + #4c0
+loc_44CF		equ		unk_C300 + #4cf
+loc_44DE		equ		unk_C300 + #4de
+loc_450B		equ		unk_C300 + #50b
+loc_451C		equ		unk_C300 + #51c
+loc_4529		equ		unk_C300 + #529
+loc_453A		equ		unk_C300 + #53a
 
-	
+
 unk_7F1B		equ		mem_start ;16 bytes . it's a buffer and it's cleared to 0
 	
 	
 	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 byte_8403		equ		unk_7F1B + 16;1
 
-loc_8420		equ		byte_8403 + 1;2 not sure
-loc_4422		equ		loc_8420 + #2
-loc_8427		equ		loc_8420 + #7
-loc_842C		equ		loc_8420 + #c
-loc_8434		equ		loc_8420 + #14
 
+
+loc_8420		equ		byte_8403 + 1;2 not sure
+loc_8421		equ		loc_8420 + (#21 - #20)
+loc_8422		equ		loc_8420 + (#22 - #20)
+loc_8423		equ		loc_8420 + (#23 - #20)
+loc_8424		equ		loc_8420 + (#24 - #20)
+loc_8427		equ		loc_8420 + #7
+loc_842B		equ		loc_8420 + (#2b - #20)
+loc_842C		equ		loc_8420 + #c
+loc_8430		equ		loc_8420 + (#30 - #20)
+loc_8434		equ		loc_8420 + #14
 loc_8440		equ			loc_8420 + #20
+loc_8441		equ		loc_8420 + (#41 - #20)
+loc_8443		equ		loc_8420 + (#43 - #20)
 loc_8447		equ			loc_8420 + #27
 loc_844C		equ			loc_8420 + #2c
+loc_8450		equ		loc_8420 + (#50 - #20)
+loc_8457		equ		loc_8420 + (#57 - #20)
 loc_847D		equ			loc_8420 + (#7d - #20)
 loc_847E		equ			loc_8420 + (#7e - #20)
 loc_848B		equ			loc_8420 + (#8B - #20)
+loc_848C		equ		loc_8420 + (#8c - #20)
+loc_848D		equ		loc_8420 + (#8d - #20)
+loc_848E		equ		loc_8420 + (#8e - #20)
+loc_8491		equ		loc_8420 + (#91 - #20)
 loc_8492		equ			loc_8420 + (#92 - #20)
+loc_8493		equ		loc_8420 + (#93 - #20)
+loc_8494		equ		loc_8420 + (#94 - #20)
+
+loc_8496		equ		loc_8420 + (#96 - #20)
 loc_8497		equ			loc_8420 + (#97 - #20)
+loc_849A		equ		loc_8420 + (#9a - #20)
+loc_849C		equ		loc_8420 + (#9c - #20)
+loc_849E		equ		loc_8420 + (#9e - #20)
+loc_849F		equ		loc_8420 + (#9f - #20)
+loc_84A0		equ		loc_8420 + (#a0 - #20)
+loc_84A6		equ		loc_8420 + (#a6 - #20)
+loc_84A8		equ		loc_8420 + (#a8 - #20)
+loc_84A9		equ		loc_8420 + (#a9 - #20)
+loc_84AD		equ		loc_8420 + (#ad - #20)
+
+loc_84B2		equ		loc_8420 + (#b2 - #20)
+loc_84B3		equ		loc_8420 + (#b3 - #20)
+loc_84B6		equ		loc_8420 + (#b6 - #20)
+
 loc_84B8		equ			loc_8420 + (#b8 - #20)
+loc_84B9		equ		loc_8420 + (#b9 - #20)
+
 loc_84BA		equ			loc_8420 + (#ba - #20)
 loc_84BB		equ			loc_8420 + (#bb - #20)
+loc_84BD		equ		loc_8420 + (#bd - #20)
+
 loc_84C0		equ			loc_8420 + (#c0 - #20)
+loc_84C1		equ		loc_8420 + (#c1 - #20)
+loc_84C2		equ		loc_8420 + (#c2 - #20)
+
 loc_84C5		equ			loc_8420 + (#c5 - #20)
 aRoazpo:
 loc_84C6		equ			loc_8420 + (#c6 - #20)
 loc_84C8		equ			loc_8420 + (#c8 - #20)
 loc_84C9		equ			loc_8420 + (#c9 - #20)
+
+loc_84D3		equ		loc_8420 + (#d3 - #20)
+loc_84D9		equ		loc_8420 + (#d9 - #20)
+loc_84DA		equ		loc_8420 + (#da - #20)
+
 loc_8433		equ		loc_8420 + (#33 - #20)
 loc_8435		equ		loc_8420 + (#35 - #20)
 loc_842F		equ		loc_8420 + (#2f - #20)
@@ -3039,12 +3124,12 @@ loc_AB24:
                 ld      a, r
                 rra
                 jr      c, loc_AB62
-                call    unk_AC50
+                call    loc_AC50
                 ld      a, e
                 and     0E0h ; 'Ó'
                 cp      60h ; '`'
                 jp      nz, loc_AB3F
-                ld      a, (byte_AC92)
+                ld      a, (loc_AC91+1)
                 cp      0Ch
                 jr      nc, loc_AB3F
                 ld      a, d
@@ -3118,7 +3203,7 @@ sub_AA93:
 		ld	(hl), 0FFh
 		ldir
 		call	loc_ACC6
-		ld	(byte_AC51), a
+		ld	(loc_AC50+1), a
 		ld	a, (iy+17h)
 		or	a
 		ret	z
@@ -4462,15 +4547,15 @@ loc_9B0A:
 		bit	7, (ix+1)
 		jr	nz, loc_9B20
 		ld	a, 97h 
-		ld	(byte_B502), a
-		ld	hl, loc_423E
+		ld	(loc_B502), a
+		ld	hl, #423E				;it's not an address , it's    ld a,#42
 		ld	(word_B50D), hl
 		jr	loc_9B29
 ; ---------------------------------------------------------------------------
 
 loc_9B20:				
 		sub	a
-		ld	(byte_B502), a
+		ld	(loc_B502), a
 		ld	l, a
 		ld	h, a
 		ld	(word_B50D), hl
@@ -4479,7 +4564,7 @@ loc_9B29:
 		bit	6, (ix+1)
 		jr	nz, loc_9B3C
 		ld	a, 97h 
-		ld	(byte_B528), a
+		ld	(loc_B528), a
 		ld	hl, loc_5C3E
 		ld	(word_B533), hl
 		jr	loc_9B45
@@ -4487,7 +4572,7 @@ loc_9B29:
 
 loc_9B3C:				
 		sub	a
-		ld	(byte_B528), a
+		ld	(loc_B528), a
 		ld	l, a
 		ld	h, a
 		ld	(word_B533), hl
@@ -6529,7 +6614,7 @@ loc_99EE:
 loc_9A04:				
 		call	sub_AD6C
 		ld	a, 80h ; '€'
-		ld	(byte_B1E4+1), a    ; SELF MODIFING CODE !!!!!!!!!!!!!!!!!!!!!!
+		ld	(loc_B1E4+1), a    ; SELF MODIFING CODE !!!!!!!!!!!!!!!!!!!!!!
 		call	loc_B1E3
 		ex	af, af'
 		rla
@@ -6562,7 +6647,7 @@ sub_9A2D:
 
 loc_9A41:				
 		ld	a, 36h ; '6'
-		ld	(byte_B1E4+1), a
+		ld	(loc_B1E4+1), a
 		ret
 
 
@@ -7578,7 +7663,7 @@ loc_B4F8:
                 sub     22h
                 jr      nc, loc_B505
 loc_B502:                                 
-                sub     a
+                sub     a				;self modifying code here !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 and     7Fh ; ''
 loc_B505:                             
                 add     a, 2
@@ -7607,7 +7692,7 @@ loc_B520:
                 sub     14h
                 jr      nc, loc_B52B
 loc_B528:                                  
-                sub     a
+                sub     a					;self modifying code !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 and     7Fh ; ''
 loc_B52B:                              
                 add     a, 2
@@ -7757,6 +7842,78 @@ loc_AC12:
                 ret     z
                 pop     af
                 ret
+
+
+
+
+
+
+
+
+
+loc_AC50:                               
+                jr      loc_AC52		;This jump is coming from SELF MODIFYING CODE !!!!!!!!!!!!!!!!!!
+
+loc_AC52:
+                call    sub_B4E1
+                ld      d, e
+                dec     d
+                cp      55h ; 'U'
+                jr      c, loc_AC61
+                inc     d
+                cp      0AAh ; '¬'
+                jr      c, loc_AC61
+                inc     d
+loc_AC61:                              
+                ld      a, d
+                and     7
+                ld      d, a
+                ld      a, 0Dh
+                ld      (loc_AC91+1), a
+                ret
+; ---------------------------------------------------------------------------
+                ld      hl, (loc_8440)
+                call    sub_AC1B
+                ld      (loc_AC91+1), a
+                jr      loc_AC9A
+; ---------------------------------------------------------------------------
+                ld      hl, (loc_8420)
+                call    sub_AC1B
+                ld      (loc_AC91+1), a
+                jr      loc_AC9A
+; ---------------------------------------------------------------------------
+                ld      hl, (loc_8420)
+                call    sub_AC1B
+                push    hl
+                ld      (loc_AC91+1), a
+                ld      hl, (loc_8440)
+                call    sub_AC1B
+
+loc_AC91:                               
+                cp      0					;SELF MODIFYING CODE !!!!!!!!!!!!!!!!!!!!!!! byte_AC92!!!!!!!!!!!
+                jr      nc, loc_AC99
+                ld      (loc_AC91+1), a
+                ex      (sp), hl
+loc_AC99:                               
+                pop     hl
+
+loc_AC9A:                              
+                sub     a
+                cp      h
+                jp      nz, loc_ACA7
+                ld      d, 2
+                bit     7, l
+                ret     nz
+                ld      d, 6
+                ret
+
+
+
+
+
+
+
+
 
 end_self_modifying_code:	
 	
