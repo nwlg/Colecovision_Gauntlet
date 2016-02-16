@@ -40654,48 +40654,31 @@ loc_A760:				; CODE XREF: sub_A742+7j sub_A742+12j
 		ret
 ; End of function sub_A742
 
-; ---------------------------------------------------------------------------
-		db  0Dh
-		db  0Dh
-		db 0CBh ; À
-		db 0B9h ; π
-		db 0CDh ; Õ
-		db  23h ; #
-		db 0A8h ; ®
-		db  38h ; 8
-		db  15h
-		db 0CBh ; À
-		db  49h ; I
-		db 0C8h ; »
-		db 0CDh ; Õ
-		db  7Ch ; |
-		db  9Dh ; ù
-		db 0CDh ; Õ
-		db 0E6h ; Ê
-		db 0A7h ; ß
-		db  38h ; 8
-		db  0Ah
-		db 0CBh ; À
-		db  48h ; H
-		db 0C8h ; »
-		db 0CDh ; Õ
-		db  68h ; h
-		db  9Dh ; ù
-		db 0CDh ; Õ
-		db 0E6h ; Ê
-		db 0A7h ; ß
-		db 0D0h ; –
-		db  0Ch
-		db  0Ch
-		db 0CBh ; À
-		db 0B9h ; π
-		db 0DDh ; ›
-		db  36h ; 6
-		db  1Dh
-		db    0
-		db 0CBh ; À
-		db  93h ; ì
-		db 0C9h ; …
+sub_A76B:                               ; CODE XREF: RAM:loc_A4D6p
+                dec     c
+                dec     c
+                res     7, c
+                call    sub_A823
+                jr      c, loc_A789
+                bit     1, c
+                ret     z
+                call    sub_9D7C
+                call    sub_A7E6
+                jr      c, loc_A789
+                bit     1, b
+                ret     z
+                call    sub_9D68
+                call    sub_A7E6
+                ret     nc
+
+loc_A789:                               ; CODE XREF: sub_A76B+7j
+                                        ; sub_A76B+12j
+                inc     c
+                inc     c
+                res     7, c
+                ld      (ix+1Dh), 0
+                res     2, e
+                ret
 
 ; =============== S U B	R O U T	I N E =======================================
 
@@ -41714,14 +41697,10 @@ loc_ACC6:				; CODE XREF: sub_AA93+Dp
 loc_ACD9:				; CODE XREF: RAM:ACD0j
 		ld	a, c
 		or	a
-; ---------------------------------------------------------------------------
-		db  20h
-
-; =============== S U B	R O U T	I N E =======================================
 
 
-sub_ACDC:				; CODE XREF: sub_706C:loc_728Dp
-		inc	de
+sub_ACDB:
+		jr	nz, loc_ACF0
 		bit	7, (iy-54h)
 		jr	nz, loc_ACF0
 		ld	a, b
@@ -42110,15 +42089,10 @@ loc_AEC6:				; CODE XREF: RAM:AEA7j	RAM:AEBDj
 		sub	b
 		call	sub_AC46
 		sub	h
-; ---------------------------------------------------------------------------
-		db 0C6h ; ∆
 
-; =============== S U B	R O U T	I N E =======================================
+loc_AEDB:
+		add     a, 2				;??????????????????????????????????
 
-
-sub_AEDC:				; CODE XREF: sub_4300+915j
-					; sub_4300:loc_4E95p ...
-		ld	(bc), a
 		cp	5
 		ret	nc
 		sub	2
