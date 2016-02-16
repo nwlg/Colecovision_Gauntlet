@@ -30,6 +30,7 @@ loc_4372		equ		unk_C300 + #372; static data?	well.. probably!
 loc_43E6		equ		unk_C300 + #3E6; static data?	well.. probably!
 loc_43A2		equ		unk_C300 + #3A2
 loc_43A3		equ		unk_C300 + #3A3
+loc_43AE		equ		unk_C300 + #3AE
 loc_43BA		equ		unk_C300 + #3BA
 loc_43D2		equ		unk_C300 + #3D2
 loc_43E2		equ		unk_C300 + #3E2
@@ -175,7 +176,9 @@ unk_8DB2		equ		byte_8B43 + 1;16bytes... temporary!!	;TODO: data and it's variabl
 
 
    ;unk_8DB2 + 16; 2 bytes	;TODO: are not used at all , this one and the previous!!!
-
+loc_D022		equ		unk_8DB2 + 16
+loc_D045		equ		loc_D022 + (#45 - #22)
+ 
 loc_D323		equ		unk_8DB2 + 16 + (#180*2)   ;word_8BDB + 2 + (#180*2) ;#18 * 16 bytes = #180 bytes  (go backwards) 
 loc_D330		equ		loc_D323 + (#D330 - #D323)		;TODO!!!!!
 byte_D380		equ		loc_D330 + (#D380 - #D330)    ;#48 bytes
@@ -188,14 +191,29 @@ unk_7FFF		equ		byte_F3E0 + 1; 1??????????????????????????
 loc_600			equ		unk_7FFF + 1;#80 bytes readonly???
 
 
-loc_2008		equ		loc_600 + #80;#60 bytes porque escribe de ese orden segun el escaner
-loc_2808		equ		loc_2008 + #60; #60 bytes porque lo mismo que el anterior .. NO CONFUNDIR!!!	
-loc_28E8		equ		loc_2808 + #60; #18 bytes por la misma razon que lo anterior
 
+
+loc_2800		equ		loc_600 + #80
+loc_2808		equ		loc_2800 + #8; #60 bytes porque lo mismo que el anterior .. NO CONFUNDIR!!!	
+loc_28E8		equ		loc_2808 + #60; #18 bytes por la misma razon que lo anterior
+loc_2970		equ		loc_28E8 + (#970 - #8E8) ; up to #3000 -> #3000 - #2970 = #690 
+
+
+loc_5B00		equ		loc_28E8 + #690; buffer until #bc00
+loc_5B20		equ		loc_5B00 + #20
+loc_5B60		equ		loc_5B00 + #60
+loc_5B61		equ		loc_5B00 + #61
+loc_5B90		equ		loc_5B00 + #90
+loc_5B91		equ		loc_5B00 + #91
+loc_5BD0		equ		loc_5B00 + #D0
+loc_5BE8		equ		loc_5B00 + #E8
+
+/*
 loc_5B60		equ		loc_28E8 + #18;#70 es un buffer escritura de #70 bytes ... razones...lo de antes arriba
 loc_5B61		equ		loc_5B60 + 1
 loc_5B90		equ		loc_5B60 + (#90 - #60)
 loc_5B91		equ		loc_5B60 + (#91 - #60)
+*/
 
 loc_5C00		equ		loc_5B60 + #70; #118 bytes ... razon ... mirar arriba ... el scaner!
 loc_5C3E		equ		loc_5C00 + #3e
@@ -227,6 +245,7 @@ self_modifyng_code_area		equ		score_table + #f0 ; end_self_modifying_code - begi
 byte_B1E5		equ		loc_B1E3 + 2; 	;SELF modifying code!!!!! is a cp ;TODO: not implemented yet!!!!
 
 loc_7A0			equ		sub_2200	;#58  bytes
+loc_680			equ		loc_2008
 ;loc_4000		equ		#4000	;#600 bytes ... MUST BE MOVED!
 
 
@@ -239,7 +258,7 @@ loc_4800		equ		#4800   ;Beware of this ... tape load!!!!!!!!!!!!!!!
 
 
 
-word_8BDB		equ		loc_8BDA + 1; 2
+;word_8BDB		equ		loc_8BDA + 1; 2
 
 loc_640			equ		loc_600_67f + #40
 
@@ -653,6 +672,135 @@ loc_B3A5:
 
 
 
+loc_ACA7:
+                cp      l
+                jp      nz, loc_ACB3
+                ld      d, 0
+                bit     7, h
+                ret     z
+                ld      d, 4
+                ret
+loc_ACB3:
+                jp      p, loc_ACBE
+                ld      d, 5
+                bit     7, h
+                ret     nz
+                ld      d, 7
+                ret
+loc_ACBE: 
+                ld      d, 3
+                bit     7, h
+                ret     nz
+                ld      d, 1
+                ret
+
+
+
+
+
+
+
+
+loc_A70F:			
+		ld	a, 9
+		call	sub_8787
+		push	bc
+		exx
+		ld	c, 0
+		exx
+		ld	hl, sub_8000
+loc_A71C:			
+		ld	a, (hl)
+		cp	2Fh ; '/'
+		jr	nz, loc_A723
+		ld	(hl), 0
+loc_A723:			
+		cp	80h ; ''
+		call	nc, sub_9C92
+		inc	hl
+		ld	a, h
+		cp	84h ; ''
+		jr	nz, loc_A71C
+		pop	bc
+		ret
+
+
+
+
+
+
+loc_A6E8:			
+		ex	de, hl
+		ld	hl, loc_5BE8
+		ld	b, (iy+41h)
+loc_A6EF:			
+		ld	a, (hl)
+		inc	l
+		cp	e
+		jr	nz, loc_A6F8
+		ld	a, (hl)
+		cp	d
+		jr	z, loc_A6FC
+loc_A6F8:				
+		inc	l
+		inc	l
+		djnz	loc_A6EF
+loc_A6FC:				
+		inc	l
+		ld	a, ixl
+		and	20h ; ' '
+		ld	a, (hl)
+		ex	de, hl
+		jr	z, loc_A70A
+		ld	(loc_84C1), a
+		jr	sub_A6D6
+loc_A70A:				
+		ld	(loc_84C2), a
+		jr	sub_A6D6
+
+
+
+
+
+
+
+loc_A609:				
+		set	7, (iy+3Ah)
+		ld	(loc_84B3+1), ix
+		ld	a, (ix+14h)
+		and	3Fh ; '?'
+		jr	nz, loc_A633
+		ld	a, (ix+9)
+		or	a
+		jr	z, loc_A62B
+		bit	5, (ix+0Bh)
+		jr	nz, loc_A62B
+		dec	(ix+9)
+		set	5, (ix+0Bh)
+loc_A62B:				
+		call	sub_A6D6
+		ld	d, 99h ; ''
+		jp	sub_B86D
+loc_A633:				
+		call	sub_B4E1
+		and	7
+		cp	6
+		jr	nc, loc_A633
+		inc	a
+		ld	b, a
+		ld	e, 40h ; '@'
+loc_A640:
+		rlc	e
+		djnz	loc_A640
+loc_A644:				
+		rlc	e
+		ld	a, (ix+14h)
+		and	e
+		jr	z, loc_A644
+		xor	(ix+14h)
+		ld	(ix+14h), a
+		call	sub_B63C
+		jr	sub_A6D6
 
 
 
@@ -785,7 +933,7 @@ sub_9F7F:
 		ldir
 		pop	af
 		ld	c, a
-		ld	hl, unk_9FA6
+		ld	hl, loc_9FA6
 		add	hl, bc
 
 loc_9F94:				
@@ -829,6 +977,22 @@ loc_A073:
 
 
 
+
+
+
+
+loc_9FA6:             
+                and     b
+                sub     b
+                sub     b
+                ret     nc
+                jr      nz, $ ;loc_9F6B+1			;I don't think this is used at all ... 
+                sub     b
+                add     a, b
+                or      b
+                ret     po
+                ld      d, b
+                ld      b, b
 
 sub_9FB2:				
 		bit	1, (iy+48h)
@@ -6750,7 +6914,7 @@ loc_8B50:
 		inc	a
 		ld	b, a
 		call	sub_8CB4
-		ld	(word_8BDB), ix
+		ld	(loc_8BDA+1), ix
 		ld	e, 38h ; '8'
 
 loc_8B92:				
@@ -8092,6 +8256,8 @@ data_block0:
 	
 loc_EE0:
 		incbin	"block_0ee0_0fff.bin";... table base? Deberia ser sprites desde ee0 hasta fff (o F40 (#60 bytes)	)
+loc_2008:
+		incbin	"block_2008_2067.bin"
 	
 	
 	
@@ -8258,8 +8424,6 @@ loc_9DFF:
 
 loc_9E37:				
 		ld	hl, loc_680
-
-
 		add	hl, de
 		ld	de, loc_2008
 		ld	b, 60h ; '`'
