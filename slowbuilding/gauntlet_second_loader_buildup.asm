@@ -286,6 +286,7 @@ BEGIN:
 		im 		1
 		ld 		sp,0xF380
 		
+		;init ASC16 ROM mapper
 		xor		a
 		ld		[#6000],a
 		inc		a
@@ -753,10 +754,10 @@ loc_A6FC:
 		ex	de, hl
 		jr	z, loc_A70A
 		ld	(loc_84C1), a
-		jr	sub_A6D6
+		jr.	sub_A6D6
 loc_A70A:				
 		ld	(loc_84C2), a
-		jr	sub_A6D6
+		jr.	sub_A6D6
 
 
 
@@ -800,7 +801,7 @@ loc_A644:
 		xor	(ix+14h)
 		ld	(ix+14h), a
 		call	sub_B63C
-		jr	sub_A6D6
+		jr.	sub_A6D6
 
 
 
@@ -1697,7 +1698,7 @@ loc_AE71:
 loc_AE85:				
 		and	18h
 		sub	d
-		jr	c, loc_AE6A
+		jr.	c, loc_AE6A
 		ld	a, e
 		sub	d
 		ld	e, a
@@ -2268,7 +2269,7 @@ loc_A570:
 		ld	l, (ix+1Eh)
 		ld	h, (ix+1Fh)
 		cp	13h
-		jr	c, loc_A5E7
+		jr.	c, loc_A5E7
 		cp	20h ; ' '
 		jp	c, loc_A657 
 		cp	2Fh ; '/'
@@ -2277,7 +2278,7 @@ loc_A570:
 		cp	30h ; '0'
 		jr	z, loc_A5C3
 		cp	32h ; '2'
-		jr	c, loc_A609
+		jr.	c, loc_A609
 		jp	z, loc_A6E8
 		sub	36h ; '6'
 		ret	c
@@ -2440,7 +2441,7 @@ loc_A040:
 		pop	bc
 		djnz	loc_A01F
 		ld	de, 7F00h
-		jr	loc_9FE9
+		jr.	loc_9FE9
 		
 		
 
@@ -4872,7 +4873,7 @@ sub_AD7D:
 sub_AE5C:				
 		ld	a, e
 		cp	0A0h ; ' '
-		jr	c, loc_AE71
+		jr.	c, loc_AE71
 		ld	a, (loc_84B2)
 		add	a, 1
 		daa
@@ -4952,14 +4953,14 @@ loc_AB5F:
                 ld      e, a
 loc_AB62:                               
                 call    sub_ACF7
-                jr      nz, loc_AB8C
+                jr.     nz, loc_AB8C
                 call    sub_AD9F
-                jr      c, loc_ABC1
+                jr.      c, loc_ABC1
                 ld      a, (ix+1)
                 ld      (loc_AB88+3), a
                 ld      (ix+1), 0
                 call    loc_A87E
-                jr      c, loc_AB88
+                jr.      c, loc_AB88
                 ld      (ix+0), c
                 ld      (ix+1), b
                 res     5, (ix+3)
@@ -4976,7 +4977,7 @@ loc_ACC6:
 		ld	c, (iy-55h)
 		ld	b, (iy-35h)
 		bit	7, (iy-2Bh)
-		jr	z, loc_ACD9
+		jr.	z, loc_ACD9
 		ld	a, c
 		or	a
 		ld	a, 24h ; '$'
@@ -5280,23 +5281,23 @@ loc_A407:
 loc_A427:				; CODE XREF: RAM:A41Dj
 		ld	(ix+1Dh), 0
 		bit	5, (ix+7)
-		jr	z, loc_A491
+		jr.	z, loc_A491
 		ld	a, (loc_84A0+1)
 		or	a
-		jr	nz, loc_A491
+		jr.	nz, loc_A491
 		bit	3, (iy-1)
-		jr	nz, loc_A491
+		jr.	nz, loc_A491
 		ld	a, (ix+9)
 		or	a
 		jr	nz, loc_A44A
 		ld	a, 0Dh
 		call	sub_8787
-		jr	loc_A491
+		jr.	loc_A491
 ; ---------------------------------------------------------------------------
 
 loc_A44A:				; CODE XREF: RAM:A441j
 		bit	5, (ix+0Bh)
-		jr	nz, loc_A491
+		jr.	nz, loc_A491
 
 
 
@@ -5649,7 +5650,7 @@ loc_8FB3:
 
 loc_8FB6:                               
                 bit     6, (iy-1)
-                jr      nz, unk_9001	; TODO: 	LOADED ON MEM
+                jr.      nz, unk_9001	; TODO: 	LOADED ON MEM
                 ld      de, 830h        ; probably VRAM
                 ld      ix, unk_8FF9
                 ld      c, 8
@@ -5724,7 +5725,7 @@ loc_A89A:
 		ld	a, (hl)
 		sub	c
 		and	78h 
-		jr	z, loc_A8AC   
+		jr.	z, loc_A8AC   
 
 loc_A8A0:				
 		add	hl, de
@@ -6538,7 +6539,7 @@ loc_9530:
 		ld	(loc_84C7), a
 		ld	a, (loc_84CC)
 		and	7Fh ; ''
-		jr	z, sub_956C
+		jr.	z, sub_956C
 		bit	6, (iy-1)
 		jr	nz, loc_954F
 		ld	e, 1
@@ -8259,10 +8260,30 @@ loc_EE0:
 loc_2008:
 		incbin	"block_2008_2067.bin"
 	
+
+
+
+
+		ds	#FFFF - $			;be careful with last byte on MSX2!!!
+
+
+
+
+
 	
 	
 ;SELF MODIFYING CODE!!!!!! ... meant to be loaded on RAM	
 	
+		
+		
+;ROM page	
+;to set in memory from #4000		
+		
+		
+		org  #4000
+	
+		ds	#2000			;filling 
+		;so this guy will start at #6000
 begin_self_modifying_code:	
 
 
@@ -9228,7 +9249,7 @@ loc_8BF1:
                 ld      hl, unk_8DB2
                 ld      bc, 6
                 ldir
-                jr      loc_8BC8
+                jr.      loc_8BC8
 
 
 
@@ -9436,17 +9457,17 @@ loc_A8AC:
                 sub     c
                 and     7Fh 
                 cp      7
-                jr      z, loc_A8A0
+                jr.     z, loc_A8A0
                 inc     l
                 ld      a, (hl)
                 dec     l
 
 loc_A8B7:                               
                 sub     0					;SELF MODIFYING CODE HERE!!!!!!!!!!!!!!!!
-                jr      c, loc_A8A0
+                jr.      c, loc_A8A0
                 cp      7
-                jr      nc, loc_A8A0
-                jr      loc_A8A4
+                jr.      nc, loc_A8A0
+                jr.      loc_A8A4
 
 
 
@@ -9614,13 +9635,11 @@ loc_AC9A:
 
 
 
-
-
-
-
-
 end_self_modifying_code:	
 	
+	ds	#8000 - $			;megarom pag 0
+	
+		
 	
 	
 	
@@ -9631,7 +9650,4 @@ end_self_modifying_code:
 	
 	
 	
-	
-	
-	
-	ds	#c000 - $			;megarom pag 0	
+		

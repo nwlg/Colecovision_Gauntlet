@@ -1,0 +1,21 @@
+interrupt vector
+#38  - #40
+
+
+#0328 - #45ff					#42d7
+
+#73da - #7baf					#7d5   ???more??
+
+#7f1b - #7f2a					#f
+
+#8403 - #84dc					#d9      up to #8503???
+
+
+#81b8						             probably #81a5 - #81bc
+
+#bfd6 - #bfff					#29      huge buffer 
+
+#d023 - #d37f					#35c	bigger buffer
+
+#e7f8 - #e7ff					#7		bigger buffer
+
