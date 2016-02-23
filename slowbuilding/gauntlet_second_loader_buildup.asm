@@ -249,7 +249,7 @@ loc_680			equ		loc_2008
 ;loc_4000		equ		#4000	;#600 bytes ... MUST BE MOVED!
 
 
-unk_C800		equ		#6000		;Beware of this!! data_block0 must be patched at #7d #7e
+unk_C800		equ		#2000		;Beware of this!! data_block0 must be patched at #7d #7e
 
 word_C000		equ		#8000	;first stack pointer (it should be #8000)
 
@@ -310,9 +310,7 @@ begin_for_msx_page_1:
 		
 		di	
 		
-		;save VDP R#1 current value
-		ld		a,[#F3E0]
-		ld		[byte_F3E0],a
+		
 
 		;rom page 1 already set
 		;call	set_rom_page_2
@@ -1892,6 +1890,13 @@ end_self_modifying_code:
 		ld		[loc_8434],a
 		ld		[loc_8440+#14],a
 	
+		
+		;save VDP R#1 current value
+		;ld		a,[#F3E0]
+		ld		a,#E2
+		ld		[byte_F3E0],a
+	
+	
 		;init iy
 		ld	iy, loc_847F
 	
@@ -2067,7 +2072,7 @@ loc_B370:				; CODE XREF: sub_B34C+1Aj
 		ld	de, 2000h
 		ld	b, 0F0h	
 		call	sub_B5D9
-		bit	7, (iy+4Dh)
+		bit	7, (iy+4Dh)   ;TODO: remove this one
 		;not needed
 		;ret	nz
 /*
@@ -7954,10 +7959,10 @@ sub_95AF:
 		push	bc	;need it?
 		
 		
-		ld		hl,data_block0 ;hl set
+		ld		hl,data_block0 +3 ;hl set., skip 3 header bytes
 		push	ix
 		pop		de	;de set
-		ld		ix,data_block0 
+		ld		ix,data_block0
 		
 		ld		c,[ix+1]
 		ld		b,[ix+2]  ;bc set
