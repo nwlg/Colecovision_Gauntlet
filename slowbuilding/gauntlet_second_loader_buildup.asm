@@ -192,8 +192,11 @@ loc_600			equ		unk_7FFF + 1;#80 bytes readonly???
 
 
 
+loc_2008		equ		loc_600 + #80; #60 bytes
 
-loc_2800		equ		loc_600 + #80
+sub_2200		equ		loc_2008 + #60; #58 bytes
+
+loc_2800		equ		sub_2200 + #58 ; #8
 loc_2808		equ		loc_2800 + #8; #60 bytes porque lo mismo que el anterior .. NO CONFUNDIR!!!	
 loc_28E8		equ		loc_2808 + #60; #18 bytes por la misma razon que lo anterior
 loc_2970		equ		loc_28E8 + (#970 - #8E8) ; up to #3000 -> #3000 - #2970 = #690 
@@ -244,8 +247,9 @@ self_modifyng_code_area		equ		score_table + #f0 ; end_self_modifying_code - begi
 
 byte_B1E5		equ		loc_B1E3 + 2; 	;SELF modifying code!!!!! is a cp ;TODO: not implemented yet!!!!
 
-loc_7A0			equ		sub_2200	;#58  bytes
-loc_680			equ		loc_2008
+loc_7A0			equ		loc_680 + (#7a0 - #680)	 ;#58  bytes 
+
+			
 ;loc_4000		equ		#4000	;#600 bytes ... MUST BE MOVED!
 
 
@@ -9785,13 +9789,17 @@ loc_376		equ 	(#376 - #328) + loc_328
 loc_600_67f:
 		incbin "block_0600_067f.bin" 
 		
+loc_680:
+		incbin "block_0680_07ff.bin"
+		
 loc_800:
 		incbin "block_0800_093f.bin"
 loc_A00:
 		incbin "block_0a00_0e7f.bin"
+/*
 sub_2200:
 		incbin "block_2200_2257.bin"
-
+*/
 loc_73DA:
 		incbin "block_73da_7bb0.bin"
 
@@ -9811,9 +9819,10 @@ data_block0:
 	
 loc_EE0:
 		incbin	"block_0ee0_0fff.bin";... table base? Deberia ser sprites desde ee0 hasta fff (o F40 (#60 bytes)	)
+/*
 loc_2008:
 		incbin	"block_2008_2067.bin"
-	
+	*/
 
 end_for_msx_page_3:
 	ds	#10000 - $
