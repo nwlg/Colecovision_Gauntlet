@@ -267,7 +267,7 @@ loc_4800		equ		#4800   ;Beware of this ... tape load!!!!!!!!!!!!!!!
 loc_640			equ		loc_600_67f + #40
 
 unk_50AF		equ		0000		;TODO: TAPE crap
-sub_8000		equ		0000		;TODO
+sub_8000		equ		#1400		;original buffer #8000 needs #400 bytes
 loc_8001		equ		sub_8000 + 1
 
 
@@ -7718,7 +7718,9 @@ loc_9C0B:
 loc_9C1A:				
 		ld	a, (de)
 		dec	c
-		and	1Fh
+		and	1Fh	
+		;BEWARE OF THIS.... because sub_8000 is #1400 ... I have to change this:
+		/*		
 		ld	l, a
 		ld	h, 4
 		add	hl, hl
@@ -7726,6 +7728,18 @@ loc_9C1A:
 		add	hl, hl
 		add	hl, hl
 		add	hl, hl
+		*/
+		;for this
+		add	#a0
+		ld	l, a
+		ld	h, 0
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		add	hl, hl
+		;end 
+		
 		ld	a, b
 
 loc_9C27:				
