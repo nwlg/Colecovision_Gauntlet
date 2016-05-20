@@ -2017,7 +2017,7 @@ loc_B25E:
 loc_B27F:				
 		call	sub_B590		
 		di
-		call	sub_B2CA              
+		call	sub_B2CA          ;original ....load from tape    
 		
 		ld	(iy+18h), 0
 		ld	(iy+20h), 40h 
@@ -2624,9 +2624,11 @@ loc_A00E:
 unk_9001:
 		jr		$			;TODO
 
-unk_8FF9:
-		jr		$			;TODO
-
+unk_8FF9:	
+		db		#0a, #0b,#0c,#0b, #0a,#00,#0d,#00		;offsets to write "level :"
+		;DATA!! for screen showing level number
+		;jr		$			;TODO
+	
 
 
 unk_9E76:       db 0A6h ; ª            ;Just readonly data??!!!
@@ -9807,7 +9809,7 @@ loc_680:
 		incbin "block_0680_07ff.bin"
 		
 loc_800:
-		incbin "block_0800_093f.bin"
+		incbin "block_0800_09ff.bin";incbin "block_0800_093f.bin"
 loc_A00:
 		incbin "block_0a00_0e7f.bin"
 /*
