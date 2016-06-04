@@ -188,11 +188,11 @@ byte_F3E0		equ		loc_D323 + (#180*2)	+ 2+ 2	;TODO F3E0 RG1SAV Content of VDP(1) r
 
 
 unk_7FFF		equ		byte_F3E0 + 1; 1??????????????????????????
-loc_600			equ		unk_7FFF + 1;#80 bytes readonly???
+loc_600			equ		unk_7FFF + 1;#80 bytes readonly??? I think it's not readonly. Color attribs are changed after loading
 
 
-
-loc_2008		equ		loc_600 + #80; #60 bytes
+loc_2000		equ		loc_600 + #80; 8 bytes
+loc_2008		equ		loc_2000 + #8; #60 bytes
 
 sub_2200		equ		loc_2008 + #60; #58 bytes
 
@@ -272,6 +272,17 @@ loc_8001		equ		sub_8000 + 1
 
 
 loc_2170		equ		0000		;TODO code writes but not writing access on scanning
+	
+	
+	
+pointer_05AAh	equ		loc_328 + #282
+pointer_05C8h	equ		pointer_05AAh + (#5C8 - #5AA)
+pointer_05E4h	equ		pointer_05AAh + (#5E4 - #5AA)
+	
+	
+pointer_0436h	equ		pointer_05AAh - (#5AA - #436)
+pointer_0440h	equ		pointer_0436h + (#440 - #436)
+pointer_046Eh	equ		pointer_0436h + (#46E - #436)
 	
 	
 	
@@ -363,6 +374,25 @@ begin_msx_page_2:
 		ld		bc,end_for_msx_page_3 - begin_for_msx_page_3
 		ldir
 		;set more pages on the coleco megarom if needed
+
+		;;;;;;;;;;;;; adding more blocks
+		ld		a,4
+		out		[#ff],a
+		
+		ld		a,3			;megarom page 3
+		ld		[#6000],a
+		ld		hl,#4000
+		ld		de,#c000
+		ld		bc,end_megarom_page_3 - begin_megarom_page_3
+		ldir	
+		
+		ld		a,2				;before was 2
+		ld		[#6000],a		
+		ld		a,3
+		out		[#ff],a
+		;;;;;;;;;;;;;;;;;;;;;
+
+
 
 
 		;set ram visible for Z80 on msxpage1
@@ -647,10 +677,10 @@ loc_9DFF:
 		ld	c, (hl)
 		pop	de
 
-loc_9E37:				
+loc_9E37:							;HERE shit is comming .... BE AWARE it's modifying loaded data (for color patterns table)
 		ld	hl, loc_680
 		add	hl, de
-		ld	de, loc_2008
+		ld	de, loc_2008			;This is RAM address
 		ld	b, 60h ; '`'
 		call	loc_9E4B  
 		ld	hl, loc_7A0
@@ -1904,6 +1934,7 @@ end_self_modifying_code:
 		;init iy
 		ld	iy, loc_847F
 	
+	
 		;load default score table
 		ld		hl,default_score_table
 		ld		de,score_table
@@ -2021,9 +2052,34 @@ loc_B27F:
 		
 		ld	(iy+18h), 0
 		ld	(iy+20h), 40h 
+		
+
+
+
+		
+		
+		
 		ei							
 		call	loc_8F81			;LEVEL X
 		call	sub_B546			
+
+		;assorted patches ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+		ld		hl,original_ram_8420_8480_init		
+		ld		de,loc_8420
+		ld		bc,#60
+		ldir
+		
+		;ld		a,#c0
+		;ld		[loc_847F-#31],a	
+		;ld		a,#0c
+		;ld		[loc_8420],a
+		;ld		a,#08
+		;ld		[loc_8420+1],a
+		
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
 		call	sub_8504			;STARTS THE GAME!!!! (finally!) @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 		
 
@@ -6880,7 +6936,7 @@ loc_A2B1:				; CODE XREF: sub_A27D+15j
 		call	loc_A3F0
 
 loc_A2CF:				
-		ld	hl, 5BD0h				 ; ?????? never read loc_#84ad !!!!!!!!!!!!!!!!!!  WARNING!!!!!!!!
+		ld	hl, 5BD0h				 ; ?????? never read loc_#84ad !!!!!!!!!!!!!!!!!!  WARNING!!!!!!!! *************************************************************
 		ld	(loc_84AD), hl
 		ld	(iy+2Dh), 0
 
@@ -7002,24 +7058,42 @@ sub_B587:
 
 sub_B546:				
 					
-		call	sub_B5E9
+		call	sub_B5E9				;disable screen
 		ld	de, 0
-		call	sub_B444
-		ld	hl,  loc_2800
+		call	sub_B444				;set vdp pointer to #0000
+		
+		ld		a,4						;it was 3!
+		out		[#ff],a					; #1000 - #4000 in ram page 4
+		;ld	hl,  loc_2800				;orginal code
+		ld		hl,#c000+#1800		
 		ld	bc, 98h	; ''
 		call	sub_B585
-		ld	hl,  loc_2800
+
+		;ld	hl,  loc_2800				;orginal code
+		ld		hl,#c000+#1800				
 		ld	bc, 98h	; ''
 		call	sub_B585
 		ld	de, 2000h
-		call	sub_B444
-		ld	hl, 2000h
+		call	sub_B444				;set vdp pointer
+																	;***********************************************************************************************************
+																	;***********************************************************************************************************
+																	;***********************************************************************************************************
+		;ld	hl, 2000h												;;;;;;;;;;;;;;; VOY POR AQUI!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		;ld		hl,#c000+#1000										;;; No carga los atributos de color ... algo cambia!!!
+		ld		hl,loc_2000
 		ld	bc, 98h	; ''
 		call	sub_B585
-		ld	hl, 2000h
+		
+		;ld	hl, 2000h					;original code
+		;ld		hl,#c000+#1000		
+		ld		hl,loc_2000
 		ld	bc, 98h	; ''
 		call	sub_B585
-		ld	hl,  loc_2800
+		
+		ld		a,3						;leave previous ram page
+		out		[#ff],a
+		;;;;;;;; I don't know what to do here!
+		ld	hl, loc_2800
 		ld	de, word_C000
 		ld	bc, 800h
 		ldir
@@ -7037,17 +7111,17 @@ sub_88FE:
 		ld	(byte_8B41), a
 		ld	(byte_8B42), a
 		ld	a, 1
-		ld	bc, 5AAh
-		ld	de, 5C8h
-		ld	hl, 5E4h
+		ld	bc, pointer_05AAh					;beware!! these are pointers!!!!
+		ld	de, pointer_05C8h
+		ld	hl, pointer_05E4h
 		jr	loc_891E
 
 
 sub_8913:				
 		ld	a, 2
-		ld	bc, 436h
-		ld	de, 440h
-		ld	hl, 46Eh
+		ld	bc, pointer_0436h					;beware!! these are pointers!!!!
+		ld	de, pointer_0440h
+		ld	hl, pointer_046Eh
 
 loc_891E:				
 		ld	(byte_8B40), a
@@ -7825,7 +7899,7 @@ loc_9B00:
 		set	4, (iy-1)
 
 loc_9B0A:				
-		call	sub_9DE4			;map decript? I don't really know! Self modifying code!!!!!!!!! WARNING!!!
+		call	sub_9DE4			;map decript? I don't really know! Self modifying code!!!!!!!!! WARNING!!! ...It's changing something previously loaded (color table)
 		bit	7, (ix+1)
 		jr	nz, loc_9B20
 		ld	a, 97h 
@@ -8139,7 +8213,7 @@ sub_B2CA:
 		ld	(loc_847E), a
 		ld	(loc_847D), a
 		ld	(loc_84C0), a
-		call	sub_94E7
+		call	sub_94E7			;tape load
 		call	sub_9AF6
 		ld	c, 2
 		ld	b, 26h ; '&'
@@ -8547,7 +8621,7 @@ sub_B3F9:
 
 
 
-sub_B3FE:				
+sub_B3FE:						;check control
 		ld	c, a
 		di
 		in	a, (0AAh)
@@ -8567,12 +8641,12 @@ sub_B40B:
 		ld	b, 9
 
 loc_B410:				
-		ld	a, 9		; music	sfx replayer
+		ld	a, 9		; check control ... all rows
 		sub	b
-		call	sub_B3FE
+		call	sub_B3FE	;check row number X
 		ld	(de), a
 		inc	e
-		djnz	loc_B410	; music	sfx replayer
+		djnz	loc_B410	; 
 		ld	a, 0Fh
 		ld	e, 0AFh
 		call	sub_B3EF	; set up what control to check
@@ -8604,7 +8678,7 @@ loc_B410:
 ; save controllers status
 
 sub_979C:				
-		call	sub_B40B
+		call	sub_B40B			;check control
 		bit	0, (iy+8)
 		jr	nz, loc_97A9
 		set	5, (iy-58h)
@@ -9457,7 +9531,7 @@ sub_8963:
 loc_8976:				
 		ld	a, (ix+2)
 		ld	(ix+1),	a
-		ld	ix, word_8B19
+		ld	ix, word_8B19				;Warning here!!!!!!!!!!!!!!!!!!!!!
 		call	loc_89E2
 		ld	ix, word_8B26
 		call	loc_89E2
@@ -9835,6 +9909,9 @@ data_block0:
 	
 loc_EE0:
 		incbin	"block_0ee0_0fff.bin";... table base? Deberia ser sprites desde ee0 hasta fff (o F40 (#60 bytes)	)
+original_ram_8420_8480_init:		
+		incbin	"block_original_ram_8420_8480.bin"
+		
 /*
 loc_2008:
 		incbin	"block_2008_2067.bin"
@@ -9852,13 +9929,21 @@ end_for_msx_page_3:
 
 
 	
-	
-	
+/*
+*********************************** MEGAROM PAGE 3 ********************
+*/		
+		org	#C000
 		
+begin_megarom_page_3:	
+
+mem_chunck_1000_3fff:
+		incbin "block_1000_3fff.bin"
 	
 	
 	
 	
+end_megarom_page_3:
+	ds	#10000 - $
 	
 	
 	
