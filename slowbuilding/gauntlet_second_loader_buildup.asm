@@ -734,22 +734,31 @@ loc_9E6F:
 
 
 loc_8673:				
-		ld	a, (loc_848B)
+		ld	a, (loc_848B)							;scroll x on map
 		add	a, a
-		ld	h, (iy+0Dh)
+		ld	h, (iy+0Dh)								;scroll y on map
 		srl	h
 		srl	h
 		srl	h
 		rra
 		srl	h
 		rra
-		scf
+		scf											;here is forcing #8000 ish address ... no way!
+		
+		CCF											;we want it clear now!
+		
 		rr	h
 		rra
+		
+		;we've got a base address
+		ld		de,sub_8000								;it will be added to this
+		add		hl,de									;hl has the right value
+		
 		ld	l, a
 		ld	a, h
 		sub	4
-		cp	80h 
+		;cp	80h 										;check h never greater than  #84
+		cp	d
 		jp	nz, loc_8692
 		ld	h, a
 
@@ -791,17 +800,25 @@ loc_86C4:
                 exx
                 dec     a
                 add     a, a
-                ld      l, a
-                ld      h, 20h
-                add     hl, hl
+                
+                add		a, a				;a=a*4
+                ;ld      l, a
+                
+                ld		d,0
+                ld		e,a
+                ld		hl,unk_C300						;loc_2000
+                add		hl,de
+                
+                ;ld      h, 20h								;ojo aqui! is referencing #2000 as tiles map base. Each byte on map is 2x2 block... here is the translation
+                ;add     hl, hl
                 ld      a, (hl)
-                inc     l
+                inc     hl									;OJO!!!!! era solo inc l *************************
                 ld      (ix+0), a
                 ld      a, (hl)
-                inc     l
+                inc     hl									;OJO!!!!! era solo inc l *************************
                 ld      (ix+1), a
                 ld      a, (hl)
-                inc     l
+                inc     hl
                 ld      (ix+22h), a
                 ld      a, (hl)
                 ld      (ix+23h), a
@@ -2064,7 +2081,7 @@ loc_B27F:
 		call	sub_B546			
 
 		;assorted patches ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
+		;load ram variables a this very moment 
 		ld		hl,original_ram_8420_8480_init		
 		ld		de,loc_8420
 		ld		bc,#60
@@ -7007,9 +7024,9 @@ loc_A328:
 ;************** MAIN LOOP !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 sub_8504:				
-		call	sub_98E3				
-		call	sub_A27D			
-		call	loc_B4F8
+		call	sub_98E3				;se mira las variables del juego y hace calculos que aun no se de que van
+		call	sub_A27D				;mira controles y quizas algo mas
+		call	loc_B4F8				;npi
 		call	loc_8673
 		call	sub_A2D9
 		call	sub_AA93
